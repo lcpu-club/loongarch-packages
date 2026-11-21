@@ -1,0 +1,12 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index f269379..4407175 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -132,6 +132,7 @@ build() {
+     -D CMAKE_BUILD_TYPE=Release
+     -D BUILD_ID="$pkgver"
+     -D JUCE_COPY_PLUGIN_AFTER_BUILD=FALSE
++    -D JUCE_TARGET_ARCHITECTURE=$(uname -m)
+   )
+ 
+   cmake "${cmake_options[@]}"
