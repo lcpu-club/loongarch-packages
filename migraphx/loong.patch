@@ -1,6 +1,6 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -49,6 +49,8 @@ prepare() {
+@@ -47,11 +47,18 @@ prepare() {
    # Windows version resource
    sed -i '/^include(ROCMSetupVersion)$/a function(rocm_add_version_resource)\nendfunction()' \
      CMakeLists.txt
@@ -9,7 +9,28 @@
  }
  
  build() {
-@@ -99,3 +101,8 @@ package() {
+   # -fcf-protection is not supported by HIP, see
+   # https://rocm.docs.amd.com/projects/llvm-project/en/latest/reference/rocmcc.html#support-status-of-other-clang-options
++  # loong64: amdclang does not support -fno-plt; bundled targets built with
++  # -Werror (e.g. Triton f2reduce) turn the unused-argument warning into an
++  # error.
++  CFLAGS="${CFLAGS//-fno-plt/}"
++  CXXFLAGS="${CXXFLAGS//-fno-plt/}"
+   CXXFLAGS+=" -fcf-protection=none"
+   local mlir_args=(
+     -Wno-dev
+@@ -70,6 +77,10 @@ build() {
+     -D MLIR_INCLUDE_TESTS=OFF
+     -D LLVM_TARGETS_TO_BUILD="host;AMDGPU"
+   )
++  # loong64: "host" resolves to LoongArch here, but the bundled librockCompiler
++  # dependency list and TritonToHsaco LINK_COMPONENTS are both generated for the
++  # upstream X86;AMDGPU LLVM configuration.
++  mlir_args+=(-D LLVM_TARGETS_TO_BUILD="X86;AMDGPU")
+   echo "Build MLIR"
+   cmake "${mlir_args[@]}"
+   cmake --build build-mlir
+@@ -102,3 +113,8 @@ package() {
    install -Dm644 "$pkgname-rocmlir"/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.rocMLIR"
    install -Dm644 "$pkgname-rocmlir"/external/llvm-project/LICENSE.TXT "$pkgdir/usr/share/licenses/$pkgname/LICENSE.llvm-project"
  }
