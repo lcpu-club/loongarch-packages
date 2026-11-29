@@ -1,11 +1,27 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -212,6 +212,40 @@ prepare() {
+@@ -107,11 +107,11 @@ sha256sums=('c75aaa5bebf958c4dcca8a839a088a47cce5235c102feda67899ba13a5f9047d'
+             '3276453f2ce655b6286476f48d4df837be952d9447afa46583f79ec71f2288c3'
+             'ebf74154266d0b6d6cc957c413f845052c5fcfce7745befb8821595cdf3f7d49'
+             '2ab9fbe653829ce692f83ee780aad07e8c83a6686e51ab9459ad736cfa2850ee'
+-            'ded2abcb912ac4b6ad139e56384eea8f3b470cf57ecb0baa2c2d042df7575a23'
++            '4414ba5406831ac7a37a6895cdb7b389bf97b6b608ee42765036e1a9786c3637'
+             '1aa9498c8056d4c40e0e5adb690b0712b263d9a29ac44953aba60af417f4199e'
+             '655a43eaff824ba27f359790c31c43abd9fc4234026b0d039b8f2633dcb057cb'
+             'a41079e62008c016c179643f085107a55b095c8e2d64867b701ff0047951b0b6'
+-            'ec8e49b7114e2fa2d359155c9ef722ff1ba5fe2c518fa48e30863d71d3b82863'
++            '75fa2cb63142230db891ce28403f9002b6621db306616732e59ff3e9a603374d'
+             'd634d2ce1fc63da7ac41f432b1e84c59b7cceabf19d510848a7cff40c8025342'
+             '1c1898f263eaacbc069a8e1a3e732852350350d1dad4cb1a6bba430e3b796cd0'
+             'cdc046c3da5a57dae8fba0de49cadbe65d4f8fbfffb172f7a768222232595faa'
+@@ -238,6 +238,47 @@ prepare() {
    # CEF: Remove libxml_visibility patch (fails with system libxml2)
    patch -Np1 -i ../cef-no-libxml-visibility-patch.patch
  
 +  # Patches for loong64
 +  patch -Np1 -i ../chromium-loong64-support.patch
++  # Chromium 158 moved the mmap flag restriction into SyscallSets::IsMmap
++  patch -Np1 -i ../chromium-158-loongarch64-seccomp-mmap.patch
 +  # The loong64 ffmpeg config headers are much older than the bundled FFmpeg
 +  # and lack components added since, which makes files like
 +  # libavcodec/h264_slice.c fail with "use of undeclared identifier CONFIG_*".
@@ -22,6 +38,11 @@
 +  jq ".dependencies.rollup=\"$_rollup_ver\" | .dependencies.\"@rollup/rollup-linux-loongarch64-gnu\"=\"$_rollup_ver\"" package.json > package.json.new
 +  mv package.json{.new,}
 +  popd
++
++  # Upstream's package-lock.json resolves packages through Google's internal
++  # npm proxy, which newer npm refuses to fetch from
++  sed -i 's#http://airlock-proxy.uplink.goog:999/npm/artifact-foundry-prod/ah-3p-staging-npm/#https://registry.npmjs.org/#g' \
++    third_party/node/package-lock.json
 +
 +  third_party/node/update_npm_deps
 +
@@ -41,9 +62,16 @@
    # CEF: Override clang_exe to use system clang
    echo 'clang_exe = "clang"' >>cef/tools/clang_util.py
  
-@@ -235,6 +269,13 @@ prepare() {
+@@ -262,11 +303,20 @@ prepare() {
+   # remove x86_64 binary and use our own
    rm -f third_party/gperf/cipd/bin/gperf
    ln -s /usr/bin/gperf third_party/gperf/cipd/bin/
++  rm -f buildtools/linux64/gn
++  ln -s /usr/bin/gn buildtools/linux64/gn
+ 
+   rm -rf third_party/devtools-frontend/src/node_modules/esbuild/
+   mkdir -p third_party/devtools-frontend/src/node_modules
+   ln -s /usr/lib/node_modules/esbuild/ third_party/devtools-frontend/src/node_modules/esbuild
  
 +  local _esbuild_ver=$(jq -r '.devDependencies.esbuild // .dependencies.esbuild' third_party/devtools-frontend/src/package.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
 +  npm install "@esbuild/linux-loong64@${_esbuild_ver}"
@@ -55,7 +83,7 @@
    if ((!_system_clang)); then
      # Use prebuilt rust as system rust cannot be used due to the error:
      #   error: the option `Z` is only accepted on the nightly compiler
-@@ -358,11 +399,22 @@ build() {
+@@ -411,11 +461,22 @@ build() {
      )
    fi
  
@@ -78,7 +106,7 @@
    else
      export GN_OUT_CONFIGS="Release_GN_x64"
    fi
-@@ -405,6 +457,8 @@ build() {
+@@ -467,6 +528,8 @@ build() {
  
    if [[ $CARCH == "aarch64" ]]; then
      ninja -C out/Release_GN_arm64 libcef chrome_sandbox
@@ -87,7 +115,7 @@
    else
      ninja -C out/Release_GN_x64 libcef chrome_sandbox
    fi
-@@ -412,6 +466,8 @@ build() {
+@@ -474,6 +537,8 @@ build() {
    # Build the CEF binary distribution
    if [[ $CARCH == "aarch64" ]]; then
      local _distrib_arch_flag="--arm64-build"
@@ -96,7 +124,7 @@
    else
      local _distrib_arch_flag="--x64-build"
    fi
-@@ -454,4 +510,23 @@ package() {
+@@ -516,4 +581,26 @@ package() {
    install -Dm644 ../chromium-$_chromium_ver/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-CHROMIUM"
  }
  
@@ -108,15 +136,82 @@
 +         cef-build-h-loong64.patch
 +         cef-make-config-header-loong64.patch
 +         dawn-add-loongarch64-support.patch)
-+sha256sums+=('941b1b63ae4e4432c9b9b6a3fea9a6f5352235c51bf7f980e5e249023fe84866'
++sha256sums+=('983d08e2426fce3a5731ae36138d7d07b9b0c2e3038a81be9d1d6403e3e81e3f'
 +             'b48d40e93f020b5e8861f1f320437984d8f7d62c568ad1995af78e49e88de7a9'
 +             'cd1f0d2a48b250ff52802234fe1adb3e0960d27653effc0164b1b58a5dcee33c'
 +             '19ed7042f7b2f35c05f70fe97937ed32bd602e9b961d77da1692e5554f823b45'
 +             '64ee44c5e488d43f87b6fbcd7f366fdf69d36c9e4c6d59ba67de756581a506ac'
 +             '7f5c8ca01dfa811ee3b207e7955e1d4216d30da3e0562cf384141f3a53665a80'
-+             'cfdb92dbd54a2e4f113603ac876debd050d5e54492e516666f71bb73252d9425')
++             '5736bbb20a4b1bdc02c6194c31665c31f9a0111075177606c69bfd4a9714f277')
++
++source+=(chromium-158-loongarch64-seccomp-mmap.patch)
++sha256sums+=('31c8d58ab4cb732d67115289803a2df99a56787c1b89a976271aa495c76e41da')
 +
 +source+=(chromium-152-ffmpeg-loong64-config-macros.patch)
 +sha256sums+=('5ea4a30c62bd604389589bb08ae9c1ee89a213aa56764908d16789e6036c7bf2')
 +
  # vim:set ts=2 sw=2 et:
+diff --git a/chromium-155-use-system-esbuild.patch b/chromium-155-use-system-esbuild.patch
+index 3b554d3..f8b3d82 100644
+--- a/chromium-155-use-system-esbuild.patch
++++ b/chromium-155-use-system-esbuild.patch
+@@ -1,18 +1,3 @@
+---- a/third_party/devtools-frontend/src/scripts/build/esbuild.js
+-+++ b/third_party/devtools-frontend/src/scripts/build/esbuild.js
+-@@ -19,9 +19,9 @@ process.env.GODEBUG = 'asyncpreemptoff=1
+- // esbuild module uses binary in this path.
+- const binaryName = os.type() === 'Windows_NT' ? 'esbuild.exe' : 'esbuild';
+- process.env.ESBUILD_BINARY_PATH = path.join(
+--    devtoolsRootPath(),
+--    'third_party',
+--    'esbuild',
+-+    '/',
+-+    'usr',
+-+    'bin',
+-     binaryName,
+- );
+- // This needs to be after the ESBUILD_BINARY_PATH is set
+ --- a/third_party/devtools-frontend/src/scripts/build/ninja/bundle.gni
+ +++ b/third_party/devtools-frontend/src/scripts/build/ninja/bundle.gni
+ @@ -35,7 +35,7 @@ template("bundle") {
+diff --git a/compiler-rt-adjust-paths.patch b/compiler-rt-adjust-paths.patch
+index a5e47f0..d0e6785 100644
+--- a/compiler-rt-adjust-paths.patch
++++ b/compiler-rt-adjust-paths.patch
+@@ -1,8 +1,7 @@
+ diff --git a/build/config/clang/BUILD.gn b/build/config/clang/BUILD.gn
+-index b171ee13ce7ed..d5b4e4fdcd0c8 100644
+ --- a/build/config/clang/BUILD.gn
+ +++ b/build/config/clang/BUILD.gn
+-@@ -171,16 +171,21 @@ template("clang_lib") {
++@@ -209,16 +209,20 @@
+        } else if (is_linux || is_chromeos) {
+          if (current_cpu == "x64") {
+            _dir = "x86_64-unknown-linux-gnu"
+@@ -17,18 +16,23 @@ index b171ee13ce7ed..d5b4e4fdcd0c8 100644
+ +          _suffix = "-aarch64"
+          } else if (current_cpu == "loong64") {
+            _dir = "loongarch64-unknown-linux-gnu"
+-+          _suffix = "-loongarch64"
+          } else if (current_cpu == "riscv64") {
+            _dir = "riscv64-unknown-linux-gnu"
+ +          _suffix = "-riscv64"
+          } else if (current_cpu == "ppc64") {
+            _dir = "ppc64le-unknown-linux-gnu"
+          } else if (current_cpu == "s390x") {
+-@@ -188,6 +193,7 @@ template("clang_lib") {
++@@ -226,6 +230,13 @@
+          } else {
+            assert(false)  # Unhandled cpu type
+          }
+-+        _dir = "linux"
+++
+++        # Arch installs the Linux runtimes in the generic linux/ directory
+++        # with per-arch file suffixes, but the loong64 package keeps
+++        # upstream's loongarch64-unknown-linux-gnu/ layout
+++        if (current_cpu != "loong64") {
+++          _dir = "linux"
+++        }
+        } else if (is_fuchsia) {
+          if (current_cpu == "x64") {
+            _dir = "x86_64-unknown-fuchsia"
