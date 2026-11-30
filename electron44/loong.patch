@@ -1,8 +1,6 @@
-diff --git a/PKGBUILD b/PKGBUILD
-index e40a9bf..448c375 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -487,6 +487,9 @@ prepare() {
+@@ -485,6 +485,9 @@ prepare() {
    echo "Putting together electron sources"
    # Generate gclient gn args file and prepare-electron-source-tree.sh
    python makepkg-source-roller.py generate electron/DEPS $pkgname
@@ -12,7 +10,7 @@ index e40a9bf..448c375 100644
    rbash prepare-electron-source-tree.sh "$CARCH"
    mv electron src/electron
  
-@@ -500,12 +503,50 @@ prepare() {
+@@ -498,12 +501,50 @@ prepare() {
      -s src/third_party/skia --header src/skia/ext/skia_commit_hash.h
    src/build/util/lastchange.py \
      -s src/third_party/dawn --revision src/gpu/webgpu/DAWN_VERSION
@@ -65,7 +63,7 @@ index e40a9bf..448c375 100644
    src/electron/script/apply_all_patches.py \
        src/electron/patches/config.json
  
-@@ -514,7 +555,8 @@ prepare() {
+@@ -512,7 +553,8 @@ prepare() {
  
    pushd src
    pushd electron
@@ -75,7 +73,7 @@ index e40a9bf..448c375 100644
    popd
  
    echo "Applying local patches..."
-@@ -532,7 +574,7 @@ prepare() {
+@@ -530,7 +572,7 @@ prepare() {
    patch -Np1 -i ../chromium-138-nodejs-version-check.patch
  
    # Allow libclang_rt.builtins from compiler-rt >= 16 to be used
@@ -84,24 +82,24 @@ index e40a9bf..448c375 100644
  
    # Increase _FORTIFY_SOURCE level to match Arch's default flags
    patch -Np1 -i ../increase-fortify-level.patch
-@@ -587,11 +629,11 @@ prepare() {
+@@ -593,11 +635,11 @@ prepare() {
             third_party/gperf/cipd/bin \
-            third_party/dawn/tools/golang/linux-amd64/bin
+            third_party/dawn/tools/golang/linux-${goarch}/bin
  
 -  ln -s /usr/bin/node third_party/node/linux/node-linux-x64/bin/
 -  ln -s /usr/bin/rustc third_party/rust-toolchain/bin/
 -  ln -s /usr/bin/java third_party/jdk/current/bin/
 -  ln -s /usr/bin/gperf third_party/gperf/cipd/bin/
--  ln -s /usr/bin/go third_party/dawn/tools/golang/linux-amd64/bin/
+-  ln -s /usr/bin/go third_party/dawn/tools/golang/linux-${goarch}/bin/
 +  ln -sf /usr/bin/node third_party/node/linux/node-linux-x64/bin/
 +  ln -sf /usr/bin/rustc third_party/rust-toolchain/bin/
 +  ln -sf /usr/bin/java third_party/jdk/current/bin/
 +  ln -sf /usr/bin/gperf third_party/gperf/cipd/bin/
-+  ln -sf /usr/bin/go third_party/dawn/tools/golang/linux-amd64/bin/
++  ln -sf /usr/bin/go third_party/dawn/tools/golang/linux-${goarch}/bin/
  
    # Electron specific fixes
    #  fix: use GTK UI theme for Linux message boxes #52238
-@@ -600,6 +642,21 @@ prepare() {
+@@ -606,6 +648,21 @@ prepare() {
    patch -Np1 -i "${srcdir}/jinja-python-3.10.patch" -d "third_party/electron_node/tools/inspector_protocol/jinja2"
    patch -Np1 -i "${srcdir}/use-system-libraries-in-node.patch"
  
@@ -123,7 +121,7 @@ index e40a9bf..448c375 100644
    # Allow building against system libraries in official builds
    echo "Patching Chromium for using system libraries..."
    sed -i 's/OFFICIAL_BUILD/GOOGLE_CHROME_BUILD/' \
-@@ -723,6 +780,14 @@ build() {
+@@ -729,6 +786,14 @@ build() {
      CXXFLAGS="${CXXFLAGS/-march=*([^ ]) }"
    fi
  
@@ -138,7 +136,7 @@ index e40a9bf..448c375 100644
    export CHROMIUM_BUILDTOOLS_PATH="${PWD}/buildtools"
    gn gen out/Release \
        --args="import(\"//electron/build/args/release.gn\") ${_flags[*]}"
-@@ -747,3 +812,17 @@ package() {
+@@ -753,3 +818,17 @@ package() {
    install -Dm644 src/electron/default_app/icon.png \
            "${pkgdir}/usr/share/pixmaps/${pkgname}.png"  # hicolor has no 1024x1024
  }
@@ -155,4 +153,4 @@ index e40a9bf..448c375 100644
 +             'de2cad8f1c8dced39a2f69e2908b173e7a27321d30d35b25acdc8f9ba3e57b50'
 +             'b48d40e93f020b5e8861f1f320437984d8f7d62c568ad1995af78e49e88de7a9'
 +             '93ae3b86a9fe780ce732106d5f0cd2d200e864c61e94b38498bb84be84d907dd'
-+             '31c2101b17802ce33b5a8505462668142c880d2cb0257b2a572d813798836582')
++             'f24dc2a6e6a2a8c0478a6c3bdbb8d9084395c84d816ed46e1a969166acb13f32')
