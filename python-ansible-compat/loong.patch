@@ -1,13 +1,16 @@
-diff --git a/PKGBUILD b/PKGBUILD
-index dfa9195..b7bf3c5 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -58,6 +58,8 @@ check() {
+@@ -58,6 +58,13 @@ check() {
      --deselect test/test_runtime.py::test_require_collection_not_isolated
      --deselect test/test_runtime.py::test_load_plugins[modules]
      --deselect test/test_runtime_example.py::test_runtime_example
 +    # disable test that downloads rpds-py/maturin from PyPI and builds them from source
 +    --deselect test/test_runtime_scan_path.py::test_ro_venv
++    # disable tests that download ansible-core and its dependencies (e.g.
++    # cryptography, which has no loong64 wheel) from PyPI and build them
++    # from source
++    --deselect test/test_runtime_scan_path.py::test_scan_sys_path[disabled]
++    --deselect test/test_runtime_scan_path.py::test_scan_sys_path[enabled]
    )
    local _site_packages=$(python -c "import site; print(site.getsitepackages()[0])")
  
