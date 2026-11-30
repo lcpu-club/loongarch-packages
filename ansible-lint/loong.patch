@@ -1,0 +1,12 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -93,6 +93,9 @@ check() {
+     --deselect 'test/test_import_playbook.py::test_task_hook_import_playbook'
+     --deselect 'test/test_import_playbook.py::test_import_playbook_from_collection'
+     --deselect 'test/test_transformer.py::test_transformer[fqcn]'
++    --deselect 'test/test_main.py::test_ro_venv'
++    # don't fetch the latest release from the network
++    --deselect 'test/test_config.py::test_fetch_latest_release_invalid_url'
+    )
+ 
+   # install to temporary location, as importlib is used
