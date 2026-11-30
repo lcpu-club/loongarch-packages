@@ -1,0 +1,23 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -22,6 +22,12 @@ options=(!debug)  # suppress empty debug package
+ sha256sums=('5b92b6f2a5ee6a16583bd37014a37794451a00d120fceee104f84404118757d0'
+             '050fcea96b607e49f135f270472bc95346c172c9d6df5f9256aeb6f7972675d5')
+ 
++prepare() {
++  cd "$_pkgname-$pkgver"
++
++  patch -p1 -i "$srcdir/libkrunfw-loongarch.patch"
++}
++
+ build() {
+   cd "$_pkgname-$pkgver"
+ 
+@@ -39,3 +45,7 @@ package() {
+   install -Dm644 LICENSE-GPL-2.0-only "$pkgdir"/usr/share/licenses/$_pkgname/LICENSE-GPL-2.0-only
+   install -Dm644 LICENSE-LGPL-2.1-only "$pkgdir"/usr/share/licenses/$_pkgname/LICENSE-LGPL-2.1-only
+ }
++
++# loongarch64 support (upstream pull request)
++source+=('libkrunfw-loongarch.patch::https://github.com/containers/libkrunfw/pull/118.diff')
++sha256sums+=('ad4372007d8fbe0648511dfec7edc23f2f45e16e6e3692b779fa4a9c47db0cce')
