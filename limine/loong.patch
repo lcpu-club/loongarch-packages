@@ -1,0 +1,12 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -35,6 +35,9 @@ build() {
+ 
+ check() {
+ 	cd "${_pkgname}"
++	# On non-x86 hosts the x86 ports boot under QEMU emulation, which is slow:
++	# stretch the checks' timeouts (the harness's knob for slow hosts).
++	export LIMINE_CHECK_SLOWDOWN=4
+ 	# Boot the pinned firmware rather than have make check download the latest
+ 	ln -sfn "${srcdir}/edk2-ovmf-bins" edk2-ovmf-bins
+ 	make check
