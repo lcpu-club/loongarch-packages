@@ -1,0 +1,20 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -99,6 +99,9 @@ prepare() {
+   # https://github.com/lutris/lutris/issues/7029
+   # https://github.com/lutris/lutris/pull/7031
+   git cherry-pick -n -m 1 ba28f51c1381f107a60a2275bc49dab7adad0c4d
++
++  # Skip the upstream tests that hardcode x86_64 mock data
++  patch -Np1 -i ../skip-x86_64-only-tests.patch
+ }
+ 
+ build() {
+@@ -115,4 +118,7 @@ package() {
+   DESTDIR="${pkgdir}" meson install -C build
+ }
+ 
++checkdepends=(${checkdepends[@]/wine})
++source+=('skip-x86_64-only-tests.patch')
++sha256sums+=('8cab46b1d2dc23f79b93724d65ca5a962ace15e28456c59ce5a116a2ffb57c39')
+ # vim: ts=2 sw=2 et:

@@ -1,0 +1,29 @@
+--- a/tests/_test_api.py
++++ b/tests/_test_api.py
+@@ -51,6 +51,7 @@
+ ]
+ 
+ 
++@unittest.skipUnless(api.LINUX_SYSTEM.arch == "x86_64", "the mock data assumes an x86_64 host")
+ class TestApi(unittest.TestCase):
+     @patch("lutris.api.get_runtime_versions")
+     @patch("lutris.api.download_runner_versions")
+--- a/tests/_test_wine.py
++++ b/tests/_test_wine.py
+@@ -3,7 +3,7 @@
+ import shutil
+ import tempfile
+ from types import SimpleNamespace
+-from unittest import TestCase
++from unittest import TestCase, skipUnless
+ from unittest.mock import patch
+ 
+ from lutris.runners import wine
+@@ -89,6 +89,7 @@
+             installer=SimpleNamespace(runner="wine", script={"wine": {"version": version}}, requires=None)
+         )
+ 
++    @skipUnless(wine.LINUX_SYSTEM.arch == "x86_64", "the mock data assumes an x86_64 host")
+     @patch.object(
+         wine.proton, "get_proton_versions", return_value={"GE-Proton11-7-x86_64": "/compat/GE-Proton11-7-x86_64"}
+     )
