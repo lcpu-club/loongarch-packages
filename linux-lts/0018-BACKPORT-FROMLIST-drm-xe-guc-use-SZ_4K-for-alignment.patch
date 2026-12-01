@@ -203,16 +203,16 @@ diff --git a/drivers/gpu/drm/xe/xe_guc_pc.c b/drivers/gpu/drm/xe/xe_guc_pc.c
 index a3e9796e6430..f138ad3fb205 100644
 --- a/drivers/gpu/drm/xe/xe_guc_pc.c
 +++ b/drivers/gpu/drm/xe/xe_guc_pc.c
-@@ -1269,7 +1269,7 @@
+@@ -1233,7 +1233,7 @@
  {
  	struct xe_device *xe = pc_to_xe(pc);
  	struct xe_gt *gt = pc_to_gt(pc);
 -	u32 size = PAGE_ALIGN(sizeof(struct slpc_shared_data));
 +	u32 size = ALIGN(sizeof(struct slpc_shared_data), SZ_4K);
- 	unsigned int fw_ref;
  	ktime_t earlier;
  	int ret;
-@@ -1406,7 +1406,7 @@
+ 
+@@ -1343,7 +1343,7 @@
  	struct xe_tile *tile = gt_to_tile(gt);
  	struct xe_device *xe = gt_to_xe(gt);
  	struct xe_bo *bo;
