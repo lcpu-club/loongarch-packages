@@ -1,6 +1,18 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -200,11 +200,15 @@ build() {
+@@ -131,6 +131,11 @@ prepare() {
+   git config submodule.SecurityPkg/DeviceSecurity/SpdmLib/libspdm.url ../libspdm
+   git -c protocol.file.allow=always submodule update
+ 
++  # Brotli uses __attribute__((model("small"))), which is invalid on LoongArch
++  for submodule in BaseTools/Source/C/BrotliCompress/brotli MdeModulePkg/Library/BrotliCustomDecompressLib/brotli; do
++    patch -p1 -d "$submodule" < "$srcdir/brotli-loongarch64-model.patch"
++  done
++
+   # submodule setup for CryptoPkg/Library/OpensslLib/openssl
+   submodule=CryptoPkg/Library/OpensslLib/openssl
+   git -C $submodule submodule init
+@@ -193,11 +198,15 @@ build() {
    # This is used as the prefix for both gcc and objcopy
    # so it cannot be set to x86_64-linux-gnu-
    # (binutils does not provide x86_64-linux-gnu-objcopy)
@@ -19,9 +31,9 @@
    # expose build tooling in PATH
    . edksetup.sh
  
-@@ -293,6 +297,20 @@ build() {
-       dd if=Build/RiscVVirtQemu/${_build_type}_$_build_plugin/FV/RISCV_VIRT_VARS.fd of=Build/RiscVVirtQemu/${_build_type}_$_build_plugin/FV/RISCV_VIRT_VARS.fd.tmp conv=notrunc
-       mv -v Build/RiscVVirtQemu/${_build_type}_$_build_plugin/FV/RISCV_VIRT_VARS.fd{.tmp,}
+@@ -284,6 +293,20 @@ build() {
+         dd if=/dev/null of=Build/RiscVVirtQemu/${_build_type}_$_build_plugin/FV/${_file} bs=1M seek=32
+       done
        ;;
 +      LOONGARCH64)
 +      echo "Building ovmf ($_arch) with secure boot"
@@ -40,7 +52,7 @@
      esac
    done
  }
-@@ -339,6 +357,21 @@ package_edk2-riscv64() {
+@@ -330,6 +353,21 @@ package_edk2-riscv64() {
    install -vDm 644 License.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
  }
  
@@ -62,7 +74,7 @@
  package_edk2-shell() {
    local _arch
    # minimal UEFI shell, as defined in ShellPkg/Application/Shell/ShellPkg.inf
-@@ -397,3 +430,11 @@ package_edk2-ovmf() {
+@@ -388,3 +426,14 @@ package_edk2-ovmf() {
    # docs
    install -vDm 644 {OvmfPkg/README,ReadMe.rst,Maintainers.txt} -t "$pkgdir/usr/share/doc/$pkgname/"
  }
@@ -71,6 +83,9 @@
 +_arch_list+=(LOONGARCH64)
 +makedepends+=(x86_64-linux-gnu-gcc)
 +
-+source+=('60-edk2-loongarch64.json')
-+sha512sums+=('66a0d97f0cc8b4c2184f235ace4fd372efa2cfa175178a05b40053c5e4ef887487e11813d3ff7193c4554c8841166c73dc4f930cb6ae04cd28125e51631d0a69')
-+b2sums+=('e273fb4d50a98e8dcbc6e439579508d03f38e64fc69e5671e9a01a0e6591b0241cedfe07f9fe9eaedca07c96a118c1ba7bf5556e51888826874c7e0386446cc2')
++source+=('60-edk2-loongarch64.json'
++         'brotli-loongarch64-model.patch')
++sha512sums+=('66a0d97f0cc8b4c2184f235ace4fd372efa2cfa175178a05b40053c5e4ef887487e11813d3ff7193c4554c8841166c73dc4f930cb6ae04cd28125e51631d0a69'
++             '83d3af7532b46720986c5dbd61284f93185078317d6e3db4251e57833eec1077115678a2e2e529effb58c403f1b59b0ffecdcc4d3b8975660c1ea92e854be991')
++b2sums+=('e273fb4d50a98e8dcbc6e439579508d03f38e64fc69e5671e9a01a0e6591b0241cedfe07f9fe9eaedca07c96a118c1ba7bf5556e51888826874c7e0386446cc2'
++         '646a1813c0185d6b6a435dabd7c67159e33a9ec6557a7221dc56468542c6e5088e1c4867e7b2ea3027885676abc491d9bc7c01545cb5c0f5b6caf7e54ec23dfa')
