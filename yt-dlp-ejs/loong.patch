@@ -1,0 +1,21 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -21,7 +21,11 @@ sha256sums=('eb6ddc52153b5017106c9e1ec7873e37e22149a87805e2c9f1ce8223cc24ac12')
+ 
+ build() {
+   cd ejs
+-  python -m build --wheel --no-isolation
++  # Deno reports the architecture as "loongarch64", but esbuild publishes its
++  # binary as "@esbuild/linux-loong64" (cpu: loong64), so `deno install` skips
++  # that optional dependency and bundling fails. npm and node use "loong64",
++  # which matches the published package.
++  EJS_BUILD_INSTALLER=npm EJS_BUILD_BUNDLER=node python -m build --wheel --no-isolation
+ }
+ 
+ check() {
+@@ -36,3 +40,5 @@ package() {
+   cd ejs
+   python -m installer --destdir="$pkgdir" dist/*.whl
+ }
++
++makedepends+=(npm)
