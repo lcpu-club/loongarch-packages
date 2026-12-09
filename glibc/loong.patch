@@ -1,6 +1,6 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -46,6 +46,8 @@ pkgver() {
+@@ -71,6 +71,8 @@ pkgver() {
  prepare() {
    mkdir -p glibc-build lib32-glibc-build
  
@@ -9,7 +9,7 @@
    [[ -d glibc-$pkgver ]] && ln -s glibc-$pkgver glibc
    cd glibc
  }
-@@ -58,7 +60,6 @@ build() {
+@@ -83,7 +85,6 @@ build() {
        --enable-bind-now
        --enable-fortify-source
        --enable-kernel=4.4
@@ -17,7 +17,7 @@
        --enable-stack-protector=strong
        --enable-systemtap
        --disable-nscd
-@@ -88,7 +89,7 @@ build() {
+@@ -112,7 +113,7 @@ build() {
          --libdir=/usr/lib \
          --libexecdir=/usr/lib \
          --enable-cet \
@@ -26,16 +26,7 @@
          "${_configure_flags[@]}"
  
      make -O
-@@ -155,7 +156,7 @@ check() (
-   _skip_test tst-shstk-legacy-1g     sysdeps/x86_64/Makefile
-   _skip_test tst-adjtime             time/Makefile
- 
--  make -O check
-+  make TIMEOUTFACTOR=10 -O check
- )
- 
- package_glibc() {
-@@ -240,3 +241,6 @@ package_glibc-locales() {
+@@ -289,3 +290,6 @@ package_glibc-locales() {
    # deduplicate locale data
    hardlink -c "${pkgdir}"/usr/lib/locale
  }
