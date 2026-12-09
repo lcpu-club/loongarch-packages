@@ -1,0 +1,27 @@
+GCC 16 declares __lsx_vldx as taking a non-const void*, so drop constness
+on the pointers passed to it by the LSX rotate kernels.
+
+--- a/source/rotate_lsx.cc
++++ b/source/rotate_lsx.cc
+@@ -229,9 +229,9 @@
+ 
+   for (x = 0; x < len; x++) {
+     src0 = __lsx_vld(src, 0);
+-    src1 = __lsx_vldx(src, src_stride);
+-    src2 = __lsx_vldx(src, src_stride2);
+-    src3 = __lsx_vldx(src, src_stride3);
++    src1 = __lsx_vldx((void*)src, src_stride);
++    src2 = __lsx_vldx((void*)src, src_stride2);
++    src3 = __lsx_vldx((void*)src, src_stride3);
+     LSX_TRANSPOSE4x4_W(src0, src1, src2, src3, dst0, dst1, dst2, dst3);
+     __lsx_vst(dst0, dst, 0);
+     __lsx_vstx(dst1, dst, dst_stride);
+@@ -249,7 +249,7 @@
+                          int width) {
+   const ptrdiff_t s = (ptrdiff_t)src_stride * 2;
+   const ptrdiff_t d = (ptrdiff_t)dst_stride * 2;
+-  const uint8_t* src_b = (const uint8_t*)src;
++  uint8_t* src_b = (uint8_t*)src;
+   uint8_t* dst_b = (uint8_t*)dst;
+   while (width > 0) {
+     __m128i r0 = __lsx_vld(src_b, 0);

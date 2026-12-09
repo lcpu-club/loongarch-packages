@@ -1,0 +1,19 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -38,6 +38,9 @@ prepare() {
+   git submodule set-url src/third_party/libyuv "$srcdir"/libyuv
+   git submodule set-url src/third_party/sframe/src "$srcdir"/sframe
+   git -c protocol.file.allow=always submodule update
++
++  # GCC 16 declares __lsx_vldx with a non-const pointer parameter
++  ( cd src/third_party/libyuv && patch -Np1 -i "$srcdir"/libyuv-loongarch64-const-vldx.patch )
+ }
+ 
+ build() {
+@@ -61,3 +64,6 @@ package() {
+   DESTDIR="${pkgdir}/" ninja -C build install
+   install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+ }
++
++source+=("libyuv-loongarch64-const-vldx.patch")
++b2sums+=('cd8f997132b14e1a181b05b5066a06d88216502abe05fd485cc0bc844326a2d4c3a819daccd16ed29fff703fe7b5fd58050a03992c91462c5deb996df9613588')
