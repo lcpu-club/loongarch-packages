@@ -1,10 +1,8 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -30,7 +30,6 @@ makedepends=(
-   'nettle'
-   'zlib'
-   'zstd')
--checkdepends=('valgrind')
- validpgpkeys=('27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2') # Daniel Stenberg
- source=("git+https://github.com/curl/curl.git#tag=curl-${pkgver//./_}?signed")
- sha512sums=('304ddac52ee589f6e6e168747d720ea1ecc6f66adb469b70e0a1ee7c9f0bf5ed12e2538647bb746b8a6aaa1e3860e9b00ed29cd2079ca2e4c25a2afc972f0e6a')
+@@ -233,3 +233,5 @@ package_libcurl-gnutls() {
+   install -dm 0755 "${pkgdir}"/usr/share/licenses
+   ln -s curl "${pkgdir}"/usr/share/licenses/libcurl-gnutls
+ }
++
++checkdepends=(${checkdepends[@]/valgrind})
