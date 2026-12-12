@@ -1,11 +1,6 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -107,11 +107,11 @@ sha256sums=('c75aaa5bebf958c4dcca8a839a088a47cce5235c102feda67899ba13a5f9047d'
-             '3276453f2ce655b6286476f48d4df837be952d9447afa46583f79ec71f2288c3'
-             'ebf74154266d0b6d6cc957c413f845052c5fcfce7745befb8821595cdf3f7d49'
-             '2ab9fbe653829ce692f83ee780aad07e8c83a6686e51ab9459ad736cfa2850ee'
--            'ded2abcb912ac4b6ad139e56384eea8f3b470cf57ecb0baa2c2d042df7575a23'
-+            '4414ba5406831ac7a37a6895cdb7b389bf97b6b608ee42765036e1a9786c3637'
+@@ -111,7 +111,7 @@ sha256sums=('cf436ce96b24bbe60bd76c6812bd3e274459382aca82a17833d93c8632e2cf82'
              '1aa9498c8056d4c40e0e5adb690b0712b263d9a29ac44953aba60af417f4199e'
              '655a43eaff824ba27f359790c31c43abd9fc4234026b0d039b8f2633dcb057cb'
              'a41079e62008c016c179643f085107a55b095c8e2d64867b701ff0047951b0b6'
@@ -62,28 +57,7 @@
    # CEF: Override clang_exe to use system clang
    echo 'clang_exe = "clang"' >>cef/tools/clang_util.py
  
-@@ -262,11 +303,20 @@ prepare() {
-   # remove x86_64 binary and use our own
-   rm -f third_party/gperf/cipd/bin/gperf
-   ln -s /usr/bin/gperf third_party/gperf/cipd/bin/
-+  rm -f buildtools/linux64/gn
-+  ln -s /usr/bin/gn buildtools/linux64/gn
- 
-   rm -rf third_party/devtools-frontend/src/node_modules/esbuild/
-   mkdir -p third_party/devtools-frontend/src/node_modules
-   ln -s /usr/lib/node_modules/esbuild/ third_party/devtools-frontend/src/node_modules/esbuild
- 
-+  local _esbuild_ver=$(jq -r '.devDependencies.esbuild // .dependencies.esbuild' third_party/devtools-frontend/src/package.json | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-+  npm install "@esbuild/linux-loong64@${_esbuild_ver}"
-+  mkdir -p third_party/devtools-frontend/src/third_party/esbuild/
-+  mv node_modules/@esbuild/linux-loong64/bin/esbuild third_party/devtools-frontend/src/third_party/esbuild/esbuild
-+  rm -r node_modules
-+  python3 third_party/devtools-frontend/src/scripts/deps/manage_node_deps.py
-+
-   if ((!_system_clang)); then
-     # Use prebuilt rust as system rust cannot be used due to the error:
-     #   error: the option `Z` is only accepted on the nightly compiler
-@@ -411,11 +461,22 @@ build() {
+@@ -410,11 +451,22 @@ build() {
      )
    fi
  
@@ -106,7 +80,7 @@
    else
      export GN_OUT_CONFIGS="Release_GN_x64"
    fi
-@@ -467,6 +528,8 @@ build() {
+@@ -466,6 +518,8 @@ build() {
  
    if [[ $CARCH == "aarch64" ]]; then
      ninja -C out/Release_GN_arm64 libcef chrome_sandbox
@@ -115,7 +89,7 @@
    else
      ninja -C out/Release_GN_x64 libcef chrome_sandbox
    fi
-@@ -474,6 +537,8 @@ build() {
+@@ -473,6 +527,8 @@ build() {
    # Build the CEF binary distribution
    if [[ $CARCH == "aarch64" ]]; then
      local _distrib_arch_flag="--arm64-build"
@@ -124,7 +98,7 @@
    else
      local _distrib_arch_flag="--x64-build"
    fi
-@@ -516,4 +581,26 @@ package() {
+@@ -515,4 +571,26 @@ package() {
    install -Dm644 ../chromium-$_chromium_ver/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-CHROMIUM"
  }
  
@@ -151,29 +125,6 @@
 +sha256sums+=('5ea4a30c62bd604389589bb08ae9c1ee89a213aa56764908d16789e6036c7bf2')
 +
  # vim:set ts=2 sw=2 et:
-diff --git a/chromium-155-use-system-esbuild.patch b/chromium-155-use-system-esbuild.patch
-index 3b554d3..f8b3d82 100644
---- a/chromium-155-use-system-esbuild.patch
-+++ b/chromium-155-use-system-esbuild.patch
-@@ -1,18 +1,3 @@
----- a/third_party/devtools-frontend/src/scripts/build/esbuild.js
--+++ b/third_party/devtools-frontend/src/scripts/build/esbuild.js
--@@ -19,9 +19,9 @@ process.env.GODEBUG = 'asyncpreemptoff=1
-- // esbuild module uses binary in this path.
-- const binaryName = os.type() === 'Windows_NT' ? 'esbuild.exe' : 'esbuild';
-- process.env.ESBUILD_BINARY_PATH = path.join(
---    devtoolsRootPath(),
---    'third_party',
---    'esbuild',
--+    '/',
--+    'usr',
--+    'bin',
--     binaryName,
-- );
-- // This needs to be after the ESBUILD_BINARY_PATH is set
- --- a/third_party/devtools-frontend/src/scripts/build/ninja/bundle.gni
- +++ b/third_party/devtools-frontend/src/scripts/build/ninja/bundle.gni
- @@ -35,7 +35,7 @@ template("bundle") {
 diff --git a/compiler-rt-adjust-paths.patch b/compiler-rt-adjust-paths.patch
 index a5e47f0..d0e6785 100644
 --- a/compiler-rt-adjust-paths.patch
