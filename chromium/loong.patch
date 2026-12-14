@@ -1,33 +1,48 @@
 diff --git a/PKGBUILD b/PKGBUILD
-index eadae1c..44a12af 100644
+index 57332ce..e5cd17e 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -78,6 +78,7 @@ optdepends=('pipewire: WebRTC desktop sharing under Wayland'
+@@ -85,6 +85,7 @@ optdepends=('pipewire: WebRTC desktop sharing under Wayland'
              'org.freedesktop.secrets: password storage backend on GNOME, KDE and Xfce'
              'upower: Battery Status API support')
  options=('!lto') # Chromium adds its own flags for ThinLTO
 +_manual_clone=0
  source=(https://commondatastorage.googleapis.com/chromium-browser-official/chromium-$pkgver-lite.tar.xz
+         "git+https://chromium.googlesource.com/external/github.com/google/crubit.git#commit=$_crubit_rev"
          https://github.com/foutrelis/chromium-launcher/archive/v$_launcher_ver/chromium-launcher-$_launcher_ver.tar.gz
-         chromium-138-nodejs-version-check.patch
-@@ -123,6 +124,8 @@ if (( _manual_clone )); then
+@@ -130,6 +131,8 @@ if (( _manual_clone )); then
    source[0]=fetch-chromium-release
    sha256sums[0]='2e2f36e3cd1ebc4ad57fd310774a5e5e9db77883d5f9374fedeaabd3c103b819'
-   makedepends+=('python-httplib2' 'python-pyparsing' 'python-six' 'npm' 'rsync')
+   makedepends+=('python-httplib2' 'python-pyparsing' 'npm' 'rsync')
 +else
 +  sha256sums[0]="$(curl -sL "${source[0]}.hashes" | awk '$1 == "sha256" {print $2; exit}')"
  fi
  
  # Possible replacements are listed in build/linux/unbundle/replace_gn_files.py
-@@ -291,6 +294,47 @@ prepare() {
-       -s third_party/dawn --revision gpu/webgpu/DAWN_VERSION \
+@@ -207,7 +210,11 @@ prepare() {
+   patch -Np1 -i ../chromium-138-nodejs-version-check.patch
+ 
+   # Allow libclang_rt.builtins from compiler-rt >= 16 to be used
++  : <<COMMENT_SEPARATOR
+   patch -Np1 -i ../compiler-rt-adjust-paths.patch
++COMMENT_SEPARATOR
++  # loong64 compiler-rt uses the GNU triple directory without a suffix
++  patch -Np1 -i ../compiler-rt-adjust-paths-loong64.patch
+ 
+   # Increase _FORTIFY_SOURCE level to match Arch's default flags
+   patch -Np1 -i ../increase-fortify-level.patch
+@@ -325,6 +332,58 @@ prepare() {
        --header gpu/webgpu/dawn_commit_hash.h
    fi
-+
+ 
 +  # Patches for loong64
 +  patch -Np1 -i "${srcdir}/chromium-loong64-support.patch"
 +  patch -Np1 -i "${srcdir}/allow-sched_getaffinity-in-seccomp-for-loong64.patch"
 +  patch -Np1 -i "${srcdir}/dawn-add-loongarch64-support.patch"
++
++  # V8 metagen prefers the bundled x86_64 gn over PATH
++  rm -f buildtools/linux64/gn
++  ln -s /usr/bin/gn buildtools/linux64/gn
 +
 +  pushd third_party/node/
 +  sed -i -e 's/@rollup/rollup/' -e "s/'wasm-node',//" node_modules.py
@@ -35,6 +50,9 @@ index eadae1c..44a12af 100644
 +  local _rollup_ver="4.32.0" # Known version that supports loong64
 +  jq ".dependencies.rollup=\"$_rollup_ver\" | .dependencies.\"@rollup/rollup-linux-loongarch64-gnu\"=\"$_rollup_ver\"" package.json > package.json.new
 +  mv package.json{.new,}
++  # npm 12 refuses tarballs hosted outside the configured registry, and the
++  # internal mirror URLs in the lockfile are unreachable outside Google.
++  sed -i 's#http://airlock-proxy.uplink.goog:999/npm/artifact-foundry-prod/ah-3p-staging-npm/#https://registry.npmjs.org/#' package-lock.json
 +  popd
 +
 +  # https://gitlab.archlinux.org/archlinux/packaging/packages/electron32/-/issues/1
@@ -64,13 +82,19 @@ index eadae1c..44a12af 100644
 +  mv node_modules/@esbuild/linux-loong64/bin/esbuild third_party/devtools-frontend/src/third_party/esbuild/esbuild
 +  rm -r node_modules # Cleaning
 +  python3 third_party/devtools-frontend/src/scripts/deps/manage_node_deps.py
++  # manage_node_deps.py replaced the system esbuild symlink above with a fresh
++  # npm install, which lacks the platform binary (@esbuild/linux-loong64)
++  rm -rf third_party/devtools-frontend/src/node_modules/esbuild/
++  ln -s /usr/lib/node_modules/esbuild/ third_party/devtools-frontend/src/node_modules/esbuild
++
+   cd ../crubit
+   cargo fetch --locked --target host-tuple
  }
- 
- build() {
-@@ -398,6 +442,12 @@ build() {
-     CXXFLAGS="${CXXFLAGS/-march=*([^ ]) }"
-   fi
- 
+@@ -451,6 +510,13 @@ build() {
+     cargo build --frozen --release -p cc_bindings_from_rs --bin cc_bindings_from_rs
+     install -Dm755 -t ../chromium-$pkgver/third_party/rust-toolchain/crubit/bin/ target/release/cc_bindings_from_rs
+   )
++
 +  # Disable xnnpack on loong64
 +  _flags+=(
 +    build_litert_with_xnnpack=false
@@ -80,16 +104,18 @@ index eadae1c..44a12af 100644
    gn gen out/Release --args="${_flags[*]}"
    ninja -C out/Release chrome chrome_sandbox chromedriver.unstripped
  }
-@@ -475,4 +525,12 @@ package() {
+@@ -537,4 +603,14 @@ package() {
    install -Dvm644 LICENSE "$pkgdir/usr/share/licenses/chromium/LICENSE"
  }
  
 +source+=("chromium-loong64-support.patch"
 +         "allow-sched_getaffinity-in-seccomp-for-loong64.patch"
-+         "dawn-add-loongarch64-support.patch")
-+sha256sums+=('16b3edefde7d313a4e594b58ca84960af1c79d45ffc57589f8e0babad1b6cd4b'
++         "dawn-add-loongarch64-support.patch"
++         "compiler-rt-adjust-paths-loong64.patch")
++sha256sums+=('12c1cc6bac34eb7abe859139cf5c2502acaf4a697bc6eaa690c541577ac15927'
 +             'b48d40e93f020b5e8861f1f320437984d8f7d62c568ad1995af78e49e88de7a9'
-+             'cfdb92dbd54a2e4f113603ac876debd050d5e54492e516666f71bb73252d9425')
++             '18e151d07b7e04b08057b0445bcdde0b9ff9cbe86fb48cd59a7bddcf89f640e3'
++             'b3c8b3d8e8cf106d42d655f1176254ad31e3e1773401559f0cbff3c036abf764')
 +makedepends+=(jq npm rsync)
 +
  # vim:set ts=2 sw=2 et:
