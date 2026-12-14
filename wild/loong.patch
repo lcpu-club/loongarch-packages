@@ -1,21 +1,40 @@
 diff --git a/PKGBUILD b/PKGBUILD
-index 17d0822..590b96c 100644
+index 9e1d2d6..14e3b83 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -33,6 +33,7 @@ b2sums=('66cb636f9f7d65f2aa739315db7382ace980b886f9cc38cc3d81c41f432874f6fb33b0d
+@@ -37,6 +37,7 @@ b2sums=('c2328e8a8f3e60900591692236a727d659edb9cd251e53d517b4ec264f09eedb68907e0
  
  prepare() {
    cd "${pkgname}-${pkgver}"
-+  patch -Np1 -i "${srcdir}/fix-dwarf-addsub-source-info.patch"
++  patch -Np1 -i "${srcdir}/fix-loong64-wasmtime-threads.patch"
    cp "${srcdir}/test-config.toml" .
    cargo fetch --locked --target host-tuple
  }
-@@ -59,4 +60,8 @@ package() {
+@@ -50,8 +51,17 @@ build() {
+ check() {
+   cd ${pkgname}-${pkgver}
+   export CFLAGS+=" -ffat-lto-objects"
++  # wasmtime on loongarch64 falls back to Pulley, which does not support
++  # the wasm threads proposal, so these shared-memory tests cannot run.
+   ZSTD_SYS_USE_PKG_CONFIG=1 cargo test --frozen -- \
+-    --skip wasm/wasm32/rust-println/default
++    --skip wasm/wasm32/rust-println/default \
++    --skip wasm/wasm32/import-memory/shared \
++    --skip wasm/wasm32/shared-memory/default \
++    --skip wasm/wasm32/shared-memory/no-max \
++    --skip wasm/wasm32/tls-got/default \
++    --skip wasm/wasm32/tls-template-reloc/default \
++    --skip wasm/wasm32/tls-init/default \
++    --skip wasm/wasm32/tls-init-constructors/default
+ }
+ 
+ package() {
+@@ -64,4 +74,8 @@ package() {
    install -Dm 644 LICENSE-* -t "${pkgdir}/usr/share/licenses/${pkgname}"
  }
  
-+source+=('fix-dwarf-addsub-source-info.patch')
-+sha256sums+=('a7963d6a3c3c8200e9227d216ab44ccfd4dcc1059a9da19d765df836556b165b')
-+b2sums+=('751cdca74fe5484fe74be64dc64f0c28c1b1ca27dc2968cd2b0f4ce8ad24637e52a6e06c1c7c9575c2a248dbdc2d4c7983b1723802426a7f963d757f6115c463')
++source+=('fix-loong64-wasmtime-threads.patch')
++sha256sums+=('a9556002dd54feec0f99f1e1dace53dab6def8ae34efbb8babce800fcd1dd32a')
++b2sums+=('488b72da0eeba33f87fdf3787ae93ad2a59c7e49860c9ad27032e814bb5c4699c85dcb7474357b8a1331c28c472d65f7b77bc57fe1975f41186c1158e5b46b02')
 +
  # vim: ts=2 sw=2 et:
