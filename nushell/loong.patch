@@ -1,0 +1,19 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index 5c66683..e5b3fc4 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -36,6 +36,14 @@ prepare() {
+ 
+   export CARGO_HOME="$srcdir"
+   cargo fetch --locked --target host-tuple
++
++  # loong64: nix 0.26.4/0.23.2 lack loongarch64 ioctl consts (E0432)
++  local nix_dir
++  for nix_dir in "$CARGO_HOME"/registry/src/*/nix-0.2*; do
++    [ -d "$nix_dir" ] || continue
++    sed -i 's/target_arch = "riscv64"$/target_arch = "riscv64",\n    target_arch = "loongarch64"/' "$nix_dir/src/sys/ioctl/linux.rs"
++    sed -i 's/target_arch = "riscv64"))]/target_arch = "riscv64", target_arch = "loongarch64"))]/' "$nix_dir/src/sys/ioctl/linux.rs"
++  done
+ }
+ 
+ build() {
