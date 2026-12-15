@@ -1,0 +1,13 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -128,3 +128,10 @@ package() {
+ 
+   install -Dm644 LICENSE NOTICE -t "$pkgdir"/usr/share/licenses/$pkgname
+ }
++
++source+=(guided-filter-maxdifference.patch)
++sha256sums+=('191fc9bb010fbb967e65e14d2aee9794da2fde76d6bace63c2b3e2b73fa4f45d')
++
++prepare() {
++  patch -Np1 -i guided-filter-maxdifference.patch
++}

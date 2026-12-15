@@ -1,0 +1,18 @@
+--- a/ImageMagick/Magick++/tests/guidedFilter.cpp
++++ b/ImageMagick/Magick++/tests/guidedFilter.cpp
+@@ -65,8 +65,13 @@
+   double maximum = 0.0;
+   for ( ssize_t y = 0; y < static_cast<ssize_t>( a_.rows() ); y++ )
+     for ( ssize_t x = 0; x < static_cast<ssize_t>( a_.columns() ); x++ )
+-      maximum = max( maximum, fabs( value( a_, x, y, channel_ ) -
+-        value( b_, x, y, channel_ ) ) );
++      {
++        const Quantum *a = a_.getConstPixels( x, y, 1, 1 );
++        const Quantum *b = b_.getConstPixels( x, y, 1, 1 );
++        maximum = max( maximum, QuantumScale * fabs(
++          static_cast<double>( a[channel_] ) -
++          static_cast<double>( b[channel_] ) ) );
++      }
+   return maximum;
+ }
+ 
