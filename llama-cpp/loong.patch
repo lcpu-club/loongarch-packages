@@ -1,0 +1,33 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -35,12 +35,9 @@ b2sums=('83d25f1d01ca5c3c82a55f542473d9f73ee0af861e89923f504d87295a90b6a354d2d6a
+         '0d9f7e1e645eda76683f6da67a4ddcb43e8fc7d0b892c548783239525e635f8f168d758024060e32fcf816892875311bf53342ad33038917c0139281a1f6fef6')
+ 
+ build() {
+-  (
+-    cd "./llama.cpp/ui/apps/chat"
+-    NPM_CONFIG_ALLOW_REMOTE=root npm ci --ignore-scripts
+-    npm run build
+-  )
+-
++  # The chat UI cannot be built from source here: its toolchain needs native
++  # Node bindings (lightningcss) without loong64 or wasm32 support. Fall back to
++  # the sha256-verified prebuilt assets from the upstream Hugging Face bucket.
+   cmake -S llama.cpp -B build -G Ninja \
+       -DCMAKE_BUILD_TYPE=Release \
+       -DCMAKE_INSTALL_PREFIX=/usr \
+@@ -49,7 +46,7 @@ build() {
+       -DLLAMA_BUILD_SERVER=ON \
+       -DLLAMA_BUILD_TESTS=OFF \
+       -DLLAMA_BUILD_TOOLS=ON \
+-      -DLLAMA_BUILD_UI=ON \
++      -DLLAMA_BUILD_UI=OFF \
+       -DLLAMA_USE_SYSTEM_GGML=ON
+   cmake --build build
+ }
+@@ -62,3 +59,5 @@ package() {
+   sed -i "s/%PKGVER%/$pkgver/g" "${pkgdir}"/usr/lib/systemd/*/llama-server.service
+   mkdir -p "${pkgdir}"/usr/share/llama/models
+ }
++
++makedepends=(${makedepends[@]/npm})
