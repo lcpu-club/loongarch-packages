@@ -1,0 +1,13 @@
+--- a/wild/tests/integration_tests.rs
++++ b/wild/tests/integration_tests.rs
+@@ -1022,6 +1022,10 @@
+ ) -> Result {
+     let mut command = Command::new("wasmtime");
+     command.arg("run");
++    // Wasmtime on loongarch64 has no Cranelift backend and falls back to Pulley,
++    // which does not support the wasm threads proposal. Enabling it fails engine
++    // creation even for modules that do not use shared memory.
++    #[cfg(not(target_arch = "loongarch64"))]
+     command.args(["-W", "threads,shared-memory"]);
+     if let Some(func) = invoke {
+         command.arg("--invoke").arg(func);
