@@ -1,16 +1,6 @@
-diff --git a/PKGBUILD b/PKGBUILD
-index d578c0d..f1f8098 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -29,7 +29,6 @@ depends=(
-   libdrm
-   libfreetype.so
-   libiec61883
--  libmfx
-   libmodplug
-   libpulse
-   librav1e.so
-@@ -76,9 +75,7 @@ makedepends=(
+@@ -79,9 +79,7 @@ makedepends=(
  )
  optdepends=(
    'avisynthplus: AviSynthPlus support'
@@ -20,11 +10,3 @@ index d578c0d..f1f8098 100644
  )
  provides=(
    libavcodec.so
-@@ -136,7 +133,6 @@ build() {
-     --enable-libgsm \
-     --enable-libiec61883 \
-     --enable-libjack \
--    --enable-libmfx \
-     --enable-libmodplug \
-     --enable-libmp3lame \
-     --enable-libopencore_amrnb \
