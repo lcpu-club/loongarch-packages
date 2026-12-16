@@ -1,3 +1,5 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index 6e7bb1a..80b5c51 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
 @@ -90,8 +90,20 @@ prepare() {
@@ -30,7 +32,7 @@
      *) echo "Unknown CARCH $CARCH"; exit 1 ;;
    esac
  
-@@ -295,4 +308,35 @@ for _p in "${pkgname[@]}"; do
+@@ -298,4 +311,35 @@ for _p in "${pkgname[@]}"; do
    }"
  done
  
@@ -45,7 +47,7 @@
 +         "0014-FROMLIST-drm-xe-use-4K-alignment-for-cursor-jumps.patch"
 +         "0015-FROMLIST-drm-xe-query-use-PAGE_SIZE-as-the-minimum-p.patch")
 +sha256sums+=('SKIP'
-+             '77eba2e995872642d763af67747228ef2e27b9d0a7958e8db0a12c4cdcc9acc1'
++             '5a4c78e892d1d3c6abf3445096c35bb8ac4f310016165ff3c6fd4725b68e3695'
 +             'cde52675c44a69282c5b0fd1c6de2affd8f8ddeb0436a2db8bb03f55a9a9ef42'
 +             'd146728a3b3c722f433e310cad21e93c53e64a7afe948b5b43b077e962750941'
 +             '07fe8acbb42ebf0b6c72f4d8f52f382aef85f716d31c2c191a90e73470749cb8'
@@ -55,7 +57,7 @@
 +             '6fc36025625e71bccdf22c3644aa0d0fa8f8a604103dad5575e0e4454884a675'
 +             '445ed8bdb705a08afdc7369680e528f01f2dcf56cb9361ba9462763132ee16fe')
 +b2sums+=('SKIP'
-+         '652069e50060a3d84530f004f7064d98d6ac9bb02e690a3510d092d0df17598c9b3d564ae07fdb0dbbecc68d2d12d58c4c78c02cc08fbcbb8c01ba6e6256d922'
++         'dcfc043adfeb7c0384834a8f01c83a36265b15b09d356b1c6fceb8a0953215869d9e7c45b4e8c22e937832bd80c02f55032a719dff5995a8af7c8d5c6e94a0d9'
 +         'f0f3a73bd953fe1c3ec3b06519ca2bdec70231de0470f217b166a9bba44168d27e826898913e38f8045f05dc5b7d84eed6074befab9563814663f1fd9b882873'
 +         '4a0b268f1a28d4bfa37d9b644477c75a5215083414fe5cc5d637e2edc4895aace9e42b3b33ac0b3e2a15a18340bec651511fa3c347c1c3e347ed3418c033582c'
 +         '84cc56429a3c4efc1926486d2d2eaab997bc905bed69b72ce2e461bf63203ee35f652a26fd46eb412768519a35834f0ff6f74057146b59df5af233e6d48e98fe'
