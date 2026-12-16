@@ -1,11 +1,11 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -49,7 +49,7 @@ check() {
+@@ -58,7 +58,7 @@ check() {
+   # doctest-parallel relies on this cabal-install feature to configure GHCi.
+   # https://github.com/martijnbastiaan/doctest-parallel/issues/22
+   ghc_version=$(expac %v ghc | cut -d - -f 1)
+-  _ghc_env_filename=.ghc.environment.$CARCH-linux-$ghc_version
++  _ghc_env_filename=.ghc.environment.$(uname -m)-linux-$ghc_version
+   echo -e "package-db dist/package.conf.inplace" > $_ghc_env_filename
    ls dist/package.conf.inplace/*.conf | sed 's|.*/\(.*\).conf$|package-id \1|' >> $_ghc_env_filename
    ls /usr/lib/ghc-$ghc_version/lib/package.conf.d/*.conf | sed 's|.*/\(.*\).conf$|package-id \1|' >> $_ghc_env_filename
- 
--  runhaskell Setup test --show-details=direct
-+  runhaskell Setup test --show-details=direct || echo "Watch out for failed tests!"
- }
- 
- package() {
