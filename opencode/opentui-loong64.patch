@@ -1,12 +1,12 @@
---- a/chunk-bun-x6cz4jyg.js
-+++ b/chunk-bun-x6cz4jyg.js
+--- a/chunk-bun-psrb5060.js
++++ b/chunk-bun-psrb5060.js
 @@ -1,4 +1,5 @@
  // @bun
 +import koffi from "./koffi.node";
  var __defProp = Object.defineProperty;
  var __returnValue = (v) => v;
  function __exportSetter(name, newValue) {
-@@ -2402,7 +2403,7 @@
+@@ -2762,7 +2763,7 @@
  var backend = loadBackend();
  function loadBackend() {
    if (isBun) {
@@ -15,7 +15,7 @@
    }
    try {
      const nodeFfi = requireModule("node:ffi");
-@@ -2411,6 +2412,119 @@
+@@ -2771,6 +2772,119 @@
      return createUnsupportedBackend(error);
    }
  }
@@ -135,7 +135,7 @@
  function toPointer(value) {
    if (isBun && typeof value === "bigint") {
      return toSafeNumberPointer(value);
-@@ -4215,7 +4329,7 @@
+@@ -4563,7 +4677,7 @@
    console.error("FATAL ERROR:", message);
    throw new Error(message);
  }
@@ -144,7 +144,7 @@
  var isBun2 = typeof process !== "undefined" && "bun" in process.versions;
  var typeSizes = {
    u8: 1,
-@@ -5632,7 +5746,7 @@
+@@ -5983,7 +6097,7 @@
    win32: "opentui.dll"
  };
  function getNativeAssetDescriptor(target) {
@@ -153,7 +153,7 @@
      throw new Error(`Unsupported OpenTUI Node asset target: ${String(target.platform)}-${String(target.arch)}`);
    }
    if (target.libc !== undefined && target.libc !== "glibc" && target.libc !== "musl") {
-@@ -5691,6 +5805,10 @@
+@@ -6045,6 +6159,10 @@
      }
    }
    if (process.platform === "linux") {
@@ -164,18 +164,18 @@
      if (process.arch === "x64") {
        if (process.env.OPENTUI_LIBC === "musl") {
          return (await import("@opentui/core-linux-x64-musl")).default;
---- a/chunk-bun-6kxdhkdc.js
-+++ b/chunk-bun-6kxdhkdc.js
-@@ -14971,7 +14971,7 @@
+--- a/chunk-bun-5vmtyez6.js
++++ b/chunk-bun-5vmtyez6.js
+@@ -14298,7 +14298,7 @@
        }
-       if (this.isDestroyed)
+       if (!current())
          return;
 -      if (highlights.length > 0 || this._onChunks || this._baseHighlight) {
 +      if (highlights.length > 0 || this._onChunks || this._baseHighlight || this._initialStyledText) {
          const sourceRanges = this._onChunks ? [] : undefined;
          const context = {
            content,
-@@ -14980,7 +14980,8 @@
+@@ -14307,7 +14307,8 @@
            highlights,
            sourceRanges
          };
@@ -185,28 +185,12 @@
            enabled: this._conceal,
            baseHighlight: this._baseHighlight,
            ranges: sourceRanges
-@@ -15013,7 +15014,11 @@
-       console.warn("Code highlighting failed, falling back to plain text:", error);
-       if (this.isDestroyed)
-         return;
--      this.textBuffer.setText(content);
-+      if (this._initialStyledText) {
+@@ -14381,6 +14382,8 @@
+     if (!keep) {
+       if (text)
+         this.textBuffer.setStyledText(text);
++      else if (this._initialStyledText)
 +        this.textBuffer.setStyledText(this._initialStyledText);
-+      } else {
-+        this.textBuffer.setText(content);
-+      }
-       this.setRenderedLineSources(undefined);
-       this.setShouldRenderTextBuffer(true);
-       this._isHighlighting = false;
---- a/index.bun.js
-+++ b/index.bun.js
-@@ -11761,8 +11761,7 @@
-     return this.createChunk(text, "default", link);
-   }
-   createInitialStyledText(token) {
--    if (!this._streaming)
--      return;
-+    // Loong64: no WASM tree-sitter, always keep the marked fallback.
-     const chunks = [];
-     if ("tokens" in token && Array.isArray(token.tokens)) {
-       this.renderInlineContent(token.tokens, chunks);
+       else
+         this.textBuffer.setText(this._content);
+       this.setRenderedLineSources(lineSources);
