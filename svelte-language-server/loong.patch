@@ -1,12 +1,23 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -38,7 +38,8 @@ build() {
- 
- check() {
-   cd $_name/packages/language-server
--  pnpm run test --timeout 60000
+@@ -19,6 +19,8 @@ makedepends=(
+   pnpm
+ )
+ options=(!emptydirs)
++# loong64: @pnpm/exe has no linux-loong64 binary, skip the pnpm version switch
++export pnpm_config_pm_on_fail=ignore
+ source=(
+ 	"$_name::git+https://github.com/sveltejs/language-tools.git#tag=svelte-language-server@$pkgver"
+ )
+@@ -47,7 +49,10 @@ check() {
+     'places a non-bindable error at the bind: directive of the right component'
+   )
+   local IFS='|'
+-  pnpm run test --no-experimental-strip-types --invert --grep "${_skip[*]}"
 +  # loong64: @typescript/native-preview has no linux-loong64 binary, skip its tests
-+  pnpm run test --no-experimental-strip-types --timeout 1000000 --ignore "test/plugins/typescript-go/**/*.test.ts"
++  pnpm run test --no-experimental-strip-types --timeout 1000000 \
++    --invert --grep "${_skip[*]}" \
++    --ignore "test/plugins/typescript-go/**/*.test.ts"
  }
  
  package() {
