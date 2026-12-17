@@ -1,17 +1,22 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -22,7 +22,9 @@ b2sums=('0493243a50ceb2e24e77d205f7b8e6ae5922b790603b36c8ab50a4e12b77eb171432b2c
+@@ -22,8 +22,14 @@ b2sums=('f16d9a7d6eaa1e49adbd40b37eac11b308cba9c58b8a7e583dbfbc83e0984f131d69457
  
  prepare() {
  	cd $pkgbase
 -	pnpm install --frozen-lockfile
 +	sed -i '/@vscode\/vsce/d' extensions/vscode/package.json
 +	sed -i 's/tsgo/tsc/g' package.json
++	# typescript-native-bridge ships no linux-loong64 binary; fall back to JS TypeScript
++	sed -i 's|typescript: npm:typescript-native-bridge@.*|typescript: 6.0.3|' pnpm-workspace.yaml
 +	pnpm install --no-frozen-lockfile
  }
++# loong64: @pnpm/exe has no linux-loong64 binary, skip the pnpm version switch
++export pnpm_config_pm_on_fail=ignore
  
  build() {
-@@ -32,7 +34,7 @@ build() {
+ 	cd $pkgbase
+@@ -32,7 +38,7 @@ build() {
  
  check() {
  	cd $pkgbase
