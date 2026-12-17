@@ -1,0 +1,9 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -51,3 +51,6 @@ package() {
+   cp -r dist node_modules package.json "$pkgdir"/usr/lib/node_modules/$pkgname
+   install -Dm644 -t "$pkgdir"/usr/share/doc/$pkgname README.md
+ }
++
++# loong64: @pnpm/exe has no linux-loong64 binary, skip the pnpm version switch
++export pnpm_config_pm_on_fail=ignore
