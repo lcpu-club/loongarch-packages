@@ -1,0 +1,62 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -12,6 +12,7 @@ pkgdesc="PGO profile used to build Rust"
+ url=https://www.rust-lang.org/
+ arch=(
+   aarch64
++  loong64
+   x86_64
+ )
+ license=("Apache-2.0 OR MIT")
+@@ -37,6 +38,12 @@ makedepends=(
+   wasm-component-ld
+   zlib
+ )
++makedepends_loong64=(
++  aarch64-linux-gnu-gcc
++  aarch64-linux-gnu-glibc
++  musl-aarch64
++  musl-x86_64
++)
+ makedepends_x86_64=(
+   aarch64-linux-gnu-gcc
+   aarch64-linux-gnu-glibc
+@@ -78,6 +85,7 @@ source=(
+   0008-compiler-Swap-primary-and-secondary-lib-dirs.patch
+ )
+ source_aarch64=(bootstrap.aarch64.toml)
++source_loong64=(bootstrap.loong64.toml)
+ source_x86_64=(bootstrap.x86_64.toml)
+ b2sums=('3e0e6e84d1f7b0ff36b505811c598e34c42d25029ed6b488a41060cb4eea0cceb29271cf1146753270d13e7f27fcff0bc66ffd9083cc9fb68df3e1541be21876'
+         'SKIP'
+@@ -91,7 +99,7 @@ b2sums=('3e0e6e84d1f7b0ff36b505811c598e34c42d25029ed6b488a41060cb4eea0cceb29271c
+         '9e51e3442da85211165afce6c6eef3a89e5ce8d2b026d373a19c533b3ad99efdb7cc60668580536c2e52e8dc58c1a96cd8d2733ffa6f1b438db5df8d495042b6'
+         'd5fcda00c46e1e1ea9ed1d269d3ef549d4ad96148d7d0744acd673de802b3bf3747ceec1fa506d3e7c128cdff742410b1e69218d59ef20a5f246755c1bd02694')
+ b2sums_aarch64=('1fca6ea3e82f520bdbdcea338ad140b8d3a897775ecb28ad59f6a2db8bff3b00950617a7c12c5f930a3b613ecaa0bfd3e8b84c5455b125c23986a9ed161f4eef')
+-b2sums_loong64=('836768f9f8139a2725746d282bdd66034ba42757f093e602485eeafd614d2ff5ecc5f8691c56ebc9ff6b9b2e125c6e351d56d59cb322e785214e2d0ae37ce584')
++b2sums_loong64=('ceb0da23b4a7532f0b4a0462955a069c3c7467489520b1c195d57c5cf32fbf29912ef852a4d282c568bfda4fcc1e1e99c578363a6949af6dc0665ffd7f5b7584')
+ b2sums_riscv64=('9680f59ebac22c2918d276b6eed6edace14699dcb1c0fc53149ae87653ffa9409b58c6dbb3713b9faf5ea8e2de1ead562446b955fac8a89b6b89706e30d49931')
+ b2sums_x86_64=('dbd7b47fb51b75db109f6816a53e9016bfd0a24dcf2d3f30ea5cd4ebfa2c30134d133a3fd70bd8eae4864dc54d02c9c1fcdbaa76ce2fa34b92eaa94e3ef1e55f')
+ validpgpkeys=(
+@@ -138,7 +146,12 @@ build() {
+ 
+   python ./x.py build sysroot -j "$(nproc)"
+ 
+-  local host_tuple=$CARCH-unknown-linux-gnu
++  local host_tuple
++  case $CARCH in
++    loong64) host_tuple=loongarch64-unknown-linux-gnu ;;
++    riscv64) host_tuple=riscv64gc-unknown-linux-gnu ;;
++    *) host_tuple=$CARCH-unknown-linux-gnu ;;
++  esac
+ 
+   # Building cargo is our workload for profiling
+   local profraw=$PWD/build/profraw stage2=$PWD/build/$host_tuple/stage2
+@@ -155,4 +168,7 @@ package() {
+     rustc-$pkgver-src/{COPYRIGHT,LICENSE-MIT}
+ }
+ 
++source+=(link_loongarch64_musl_statically.patch)
++b2sums+=('898a5f8b67c81344e9c8df906e8d7605cfa4ea0dcf7119460bef636acb96f67e5fca0515915a9f8fb43f84c69764fa0b30185abb1c01b92123f6b9e534a1e97e')
++
+ # vim:set sw=2 sts=-1 et:
