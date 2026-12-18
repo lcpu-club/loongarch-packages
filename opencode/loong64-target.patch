@@ -1,6 +1,6 @@
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -39,10 +39,11 @@
+@@ -42,10 +42,11 @@
  
  const allTargets: {
    os: string
@@ -13,7 +13,33 @@
    { os: "linux", arch: "arm64" },
    { os: "linux", arch: "x64" },
    { os: "linux", arch: "x64", avx2: false },
-@@ -143,7 +144,10 @@
+@@ -119,12 +120,23 @@
+ }
+ // Bun drops `export * from "ws"` in this sideEffects-free module, leaving NodeWS.WebSocketServer undefined and
+ // failing every WebSocket upgrade in the compiled binary. Bun's built-in ws has no PerMessageDeflate.
++// loong64 ships bun 1.4.3, whose built-in ws has no extension/subprotocol named exports (they arrived with the
++// ws rewrite in 1.4.4); forward the default export's properties instead of re-exporting missing names, which
++// fails module linkage with `Export named 'extension' not found in module 'ws'` in the compiled binary.
+ const wsReexportPlugin: BunPlugin = {
+   name: "ws-named-reexports",
+   setup(build) {
+     build.onLoad({ filter: /platform-node-shared[/\\]dist[/\\]NodeWS\.js$/ }, () => ({
+-      contents:
+-        'export { createWebSocketStream, extension, Receiver, Sender, subprotocol, WebSocket, WebSocketServer } from "ws"',
++      contents: [
++        `import ws from "ws"`,
++        `export const createWebSocketStream = ws.createWebSocketStream`,
++        `export const extension = ws.extension`,
++        `export const Receiver = ws.Receiver`,
++        `export const Sender = ws.Sender`,
++        `export const subprotocol = ws.subprotocol`,
++        `export const WebSocket = ws.WebSocket`,
++        `export const WebSocketServer = ws.WebSocketServer`,
++      ].join("\n"),
+       loader: "js",
+     }))
+   },
+@@ -171,7 +183,10 @@
        )
      },
    }
@@ -25,7 +51,16 @@
    const parcelWatcherPlugin: BunPlugin = {
      name: "parcel-watcher-binding",
      setup(build) {
-@@ -153,6 +157,23 @@
+@@ -184,7 +199,7 @@
+   // The machine link's Iroh binding: this target's native package is embedded, and a target with none (Intel Macs)
+   // gets `undefined`, which the server takes as Iroh being unavailable.
+   const irohPackage =
+-    item.os === "darwin" && item.arch === "x64"
++    (item.os === "darwin" && item.arch === "x64") || item.arch === "loong64"
+       ? undefined
+       : `@number0/iroh-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi === "musl" ? "musl" : "gnu"}` : item.os === "win32" ? "-msvc" : ""}`
+   const irohBindingPlugin: BunPlugin = {
+@@ -196,6 +211,23 @@
        }))
      },
    }
@@ -49,17 +84,17 @@
    const target = targetName(item)
    const name = target.replace(binary, "cli")
    const executablePath = await compileExecutable(item)
-@@ -165,6 +186,7 @@
-       solidPlugin,
+@@ -209,6 +241,7 @@
        parcelWatcherPlugin,
+       irohBindingPlugin,
        opencodePtyPlugin,
 +      ptyStubPlugin,
+       ripgrepPlugin,
        pluginRuntimePlugin,
-       simulationGraphPlugin,
-       modelsSnapshot,
+       wsReexportPlugin,
 --- a/packages/core/package.json
 +++ b/packages/core/package.json
-@@ -56,9 +56,9 @@
+@@ -55,9 +55,9 @@
      },
      "#fff": {
        "workerd": "./src/filesystem/fff.workerd.ts",
@@ -129,7 +164,7 @@
  
 --- a/packages/desktop/electron-builder.config.ts
 +++ b/packages/desktop/electron-builder.config.ts
-@@ -112,7 +112,8 @@
+@@ -145,7 +145,8 @@
        const arch = Arch[context.arch]
  
        // The --arm64 flag picks Electron while OPENCODE_TARGET picks the CLI and node-pty, so they can disagree.
@@ -139,7 +174,7 @@
  
        if (arch !== target.cpu) throw new Error(`Packaging ${arch} Electron with the ${target.target} CLI`)
        const resources = context.packager.getResourcesDir(context.appOutDir)
-@@ -121,7 +122,7 @@
+@@ -155,7 +156,7 @@
        const file = await stat(cli)
  
        if (!file.isFile() || file.size === 0) throw new Error(`Bundled CLI must be a non-empty file: ${cli}`)
