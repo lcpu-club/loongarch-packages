@@ -1,6 +1,23 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -434,4 +434,7 @@ package_rust-aarch64-musl() {
+@@ -70,6 +70,7 @@ makedepends_loong64=(
+   aarch64-linux-gnu-glibc
+   musl-aarch64
+   musl-x86_64
++  rust-pgo-data
+ )
+ makedepends_riscv64=(
+   aarch64-linux-gnu-gcc
+@@ -135,7 +136,7 @@ b2sums=('3e0e6e84d1f7b0ff36b505811c598e34c42d25029ed6b488a41060cb4eea0cceb29271c
+         '9e51e3442da85211165afce6c6eef3a89e5ce8d2b026d373a19c533b3ad99efdb7cc60668580536c2e52e8dc58c1a96cd8d2733ffa6f1b438db5df8d495042b6'
+         'd5fcda00c46e1e1ea9ed1d269d3ef549d4ad96148d7d0744acd673de802b3bf3747ceec1fa506d3e7c128cdff742410b1e69218d59ef20a5f246755c1bd02694')
+ b2sums_aarch64=('d078ecf9e4b1babd60fcb225301f188ebf4ad27d41a255e85f27d3d1146c5546040b86fa6f2d76aac378854765c9ea74db4e9e86a5a7a200d09c84920bf041ac')
+-b2sums_loong64=('836768f9f8139a2725746d282bdd66034ba42757f093e602485eeafd614d2ff5ecc5f8691c56ebc9ff6b9b2e125c6e351d56d59cb322e785214e2d0ae37ce584')
++b2sums_loong64=('5e6c65fec6396b5c58e75f259c1a7e18648475a689aa75f5dbb4e5db1ccf959492e919e9787497e5b13a85d105a1674584930b0516e226330e5f74c554ece51a')
+ b2sums_riscv64=('9680f59ebac22c2918d276b6eed6edace14699dcb1c0fc53149ae87653ffa9409b58c6dbb3713b9faf5ea8e2de1ead562446b955fac8a89b6b89706e30d49931')
+ b2sums_x86_64=('4d2f777c0153efc9db9c19d7bbe565c413887d35f20d74578124001cd1b0664f7948727f76f42ac9442b1a9a5c128bddaffac4072acb738bb9604a07e21b7dda')
+ validpgpkeys=(
+@@ -390,4 +391,7 @@ package_rust-aarch64-musl() {
    _install_licenses
  }
  
@@ -8,3 +25,17 @@
 +source+=(link_loongarch64_musl_statically.patch)
 +b2sums+=('898a5f8b67c81344e9c8df906e8d7605cfa4ea0dcf7119460bef636acb96f67e5fca0515915a9f8fb43f84c69764fa0b30185abb1c01b92123f6b9e534a1e97e')
  # vim:set sw=2 sts=-1 et:
+diff --git a/bootstrap.loong64.toml b/bootstrap.loong64.toml
+index 526f9e8..fb33358 100644
+--- a/bootstrap.loong64.toml
++++ b/bootstrap.loong64.toml
+@@ -66,6 +66,9 @@ compress-debuginfo = "off"
+ lto = "thin"
+ parallel-frontend-threads = 0
+ 
++[pgo]
++rustc.use = "/usr/lib/pgo-data/rust/rustc.profdata"
++
+ [dist]
+ compression-formats = ["gz"]
+ compression-profile = "fast"
