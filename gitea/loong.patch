@@ -16,19 +16,18 @@
  }
  
  build() {
-@@ -65,8 +74,10 @@ check() {
- 	export GIT_CONFIG_GLOBAL="${PWD}/gitconfig"
- 	# These tests expect .gitconfig path to be "$HOME/.gitconfig" (which isn't the case due to the above workaround)
- 	rm -v modules/git/config_test.go modules/git/gpg_test.go
+@@ -71,7 +80,9 @@ check() {
+ 
+ 	# This test fails with timeout while trying to initialize a firefox browser session
+ 	rm -v web_src/js/markup/tasklist.test.ts
+-	make test-frontend
 +	# Playwright browsers are not available for linux-loong64, so run the
 +	# node-based frontend tests only
 +	pnpm exec vitest --project node
- 	# `-p 1` to prevent race conditions from go tests when trying to lock the gitconfig file
--	make test-frontend
- 	make test-backend GOTEST_FLAGS="-p 1"
  }
  
-@@ -79,3 +90,8 @@ package() {
+ package() {
+@@ -83,3 +94,8 @@ package() {
  	install -Dm 644 "${srcdir}/${pkgname}.tmpfiles" "${pkgdir}/usr/lib/tmpfiles.d/${pkgname}.conf"
  	install -Dm 644 "${srcdir}/${pkgname}.sysusers" "${pkgdir}/usr/lib/sysusers.d/${pkgname}.conf"
  }
