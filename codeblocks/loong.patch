@@ -1,15 +1,14 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -50,7 +50,7 @@ prepare() {
+@@ -57,6 +57,7 @@ prepare() {
+   # Install icon into hicolor directory
    sed -i 's|$(datadir)/pixmaps|$(datadir)/icons/hicolor/64x64/apps|' src/mime/Makefile.am
  
-   patch -p0 -i ../wxwidgets-3.4.patch
--
 +  patch -p1 -i ../add-loong64-support.patch
    autoreconf -fiv
  }
  
-@@ -68,3 +68,6 @@ package() {
+@@ -74,3 +75,6 @@ package() {
    cd ${pkgname}_$pkgver
    make DESTDIR="$pkgdir" install
  }
