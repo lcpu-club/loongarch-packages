@@ -1,14 +1,14 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -5,6 +5,7 @@ pkgname=deno
- pkgver=2.9.7
- pkgrel=2
- _rusty_v8_ver=150.4.0
-+_libuv_sys_lite_ver=1.48.4
- pkgdesc="A secure runtime for JavaScript and TypeScript"
- arch=('x86_64')
- url="https://deno.com"
-@@ -34,6 +35,15 @@ prepare() {
+@@ -26,11 +26,23 @@ prepare() {
+   # Use system-provided Rust toolchain for V8 build
+   sed -i '/download_rust_toolchain();/d' build.rs
+ 
++  # Use the system libclang instead of the x86_64-only prebuilt package
++  sed -i '/download_gcs_dep("third_party\/llvm-libclang");/d' build.rs
++
+   # https://github.com/denoland/rusty_v8/issues/1587
+   patch -Np1 -i ../compiler-rt-adjust-paths.patch
  
    cd ../deno
    echo -e "\n[patch.crates-io]\nv8 = { path = '../rusty_v8' }" >> Cargo.toml
@@ -24,11 +24,29 @@
    # Keep the V8 backend while disabling Deno's self-upgrade and vendored zlib-ng.
    sed -i \
      -e '/^v8 = \[/s/"__runtime_defaults", //' \
-@@ -97,3 +107,9 @@ package() {
+@@ -49,6 +61,7 @@ build() {
+ 
+   local _clang_version=$(clang -dumpversion | cut -d '.' -f 1)
+   local _rustc_version=$(rustc --version | awk '{ print $2 ;}')
++  local _py_site=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+   local _extra_gn_args=(
+     'custom_toolchain="//build/toolchain/linux/unbundle:default"'
+     'host_toolchain="//build/toolchain/linux/unbundle:default"'
+@@ -61,6 +74,9 @@ build() {
+     'added_rust_stdlib_libs=["addr2line", "adler2", "gimli", "miniz_oxide"]'
+     'use_sysroot=false'
+     'use_system_libffi=true'
++    # V8 metagen needs a host-native libclang, which has no prebuilt package for loong64
++    'v8_metagen_libclang_so="/usr/lib/libclang.so"'
++    "v8_metagen_libclang_bindings_dir=\"$_py_site\""
+   )
+ 
+   export CC=clang CXX=clang++ AR=/usr/bin/ar NM=nm
+@@ -97,3 +113,9 @@ package() {
  
    install -Dm644 LICENSE.md -t "$pkgdir"/usr/share/licenses/$pkgname/
  }
-+
++_libuv_sys_lite_ver=1.48.4
 +source+=("libuv-sys-lite-$_libuv_sys_lite_ver.crate::https://static.crates.io/crates/libuv-sys-lite/libuv-sys-lite-$_libuv_sys_lite_ver.crate")
 +sha512sums+=('cfc402f4508e14bf20efd9ff47b113f56546d7ed557fcc744f74630339af7d3dfb771e3d7c70779c33bf97a5c75516067f781f9b87da1763b651926ff60671fa')
 +
