@@ -1,17 +1,17 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -57,6 +57,7 @@ prepare() {
-   # Install icon into hicolor directory
+@@ -45,6 +45,7 @@ prepare() {
    sed -i 's|$(datadir)/pixmaps|$(datadir)/icons/hicolor/64x64/apps|' src/mime/Makefile.am
  
+   ./update_revision.sh
 +  patch -p1 -i ../add-loong64-support.patch
    autoreconf -fiv
  }
  
-@@ -74,3 +75,6 @@ package() {
-   cd ${pkgname}_$pkgver
+@@ -62,3 +63,6 @@ package() {
+   cd ${pkgname}
    make DESTDIR="$pkgdir" install
  }
 +
 +source+=("add-loong64-support.patch")
-+b2sums+=('eb8c99810770520375e4c48e8aa64fdb26965e9ffac988207dd1b399a4ec3d50ce259f19fe30622d6c8ebbc9dfe9fd24ab11e5eae6fb1346189a0b43354b6b90')
++b2sums+=('e5b3ca6b46d6ad83c056b1e110d525aefd1ac5972bc5051cf24be61b8678cd4fb10ce626fa4cd1385ffea7ee0335a7c68ecca524fbfd936656c99c319ead7099')
