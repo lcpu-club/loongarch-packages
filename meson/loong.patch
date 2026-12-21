@@ -1,18 +1,18 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -116,7 +116,7 @@ check() {
+@@ -131,7 +131,7 @@ check() {
    cd meson
-   CMAKE_POLICY_VERSION_MINIMUM=3.5 LC_ALL=en_US.UTF-8 \
+   CMAKE_POLICY_VERSION_MINIMUM=3.5 LC_ALL=en_US.UTF-8 PYTEST_ADDOPTS='-r fEs' \
      CPPFLAGS= CFLAGS= CXXFLAGS= LDFLAGS= FFLAGS=-I/usr/include \
 -    ./run_tests.py --failfast
 +    ./run_tests.py || echo "Watch out failed tests!"
  }
  
  package() {
-@@ -138,4 +138,6 @@ package() {
+@@ -153,4 +153,6 @@ package() {
    install -Dm644 ../native-clang "$pkgdir/usr/share/meson/native/clang"
  }
  
-+checkdepends=($(printf "%s\n" "${checkdepends[@]}" | grep -Ev '^(cuda|gtk-sharp-3|mono|pypy3|dmd|intel-oneapi-mkl)$'))
++checkdepends=($(printf "%s\n" "${checkdepends[@]}" | grep -Ev '^(cuda|gtk-sharp-3|mono|pypy3|dmd|intel-oneapi-mkl|lib32-gcc-libs)$'))
 +
  # vim:set sw=2 sts=-1 et:
