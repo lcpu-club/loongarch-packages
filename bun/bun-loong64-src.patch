@@ -1,5 +1,5 @@
 diff --git a/src/bun_core/debug.rs b/src/bun_core/debug.rs
-index 336b0911..df8d7915 100644
+index 336b0911f42..df8d79153fe 100644
 --- a/src/bun_core/debug.rs
 +++ b/src/bun_core/debug.rs
 @@ -274,6 +274,7 @@ impl StackIterator {
@@ -11,7 +11,7 @@ index 336b0911..df8d7915 100644
  
  /// Capture the current thread's call stack.
 diff --git a/src/bun_core/env.rs b/src/bun_core/env.rs
-index 9f4c52ef..a3ae6f4b 100644
+index 9f4c52ef8c2..a3ae6f4b36d 100644
 --- a/src/bun_core/env.rs
 +++ b/src/bun_core/env.rs
 @@ -41,8 +41,10 @@ pub const IS_LINUX: bool = cfg!(any(target_os = "linux", target_os = "android"))
@@ -62,7 +62,7 @@ index 9f4c52ef..a3ae6f4b 100644
      panic!("Please add your architecture to the Architecture enum")
  };
 diff --git a/src/crash_handler/CPUFeatures.rs b/src/crash_handler/CPUFeatures.rs
-index 5736ea90..24949745 100644
+index 5736ea90433..24949745fc2 100644
 --- a/src/crash_handler/CPUFeatures.rs
 +++ b/src/crash_handler/CPUFeatures.rs
 @@ -44,7 +44,21 @@ bitflags::bitflags! {
@@ -99,7 +99,7 @@ index 5736ea90..24949745 100644
      fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
          let mut is_first = true;
 diff --git a/src/crash_handler/lib.rs b/src/crash_handler/lib.rs
-index 4ae24e90..81944713 100644
+index b948ec7c397..add5a359bca 100644
 --- a/src/crash_handler/lib.rs
 +++ b/src/crash_handler/lib.rs
 @@ -2339,6 +2339,13 @@ mod draft {
@@ -132,10 +132,10 @@ index 4ae24e90..81944713 100644
                  });
              }
 diff --git a/src/install_types/resolver_hooks.rs b/src/install_types/resolver_hooks.rs
-index c74c4767..1327fa0b 100644
+index 390a52060dd..8e29093ba11 100644
 --- a/src/install_types/resolver_hooks.rs
 +++ b/src/install_types/resolver_hooks.rs
-@@ -910,6 +910,7 @@ impl Architecture {
+@@ -926,6 +926,7 @@ impl Architecture {
      pub(crate) const S390X: u16 = 1 << 9;
      pub(crate) const X32: u16 = 1 << 10;
      pub(crate) const X64: u16 = 1 << 11;
@@ -143,7 +143,7 @@ index c74c4767..1327fa0b 100644
  
      pub const ALL_VALUE: u16 = Self::ARM
          | Self::ARM64
-@@ -921,10 +922,13 @@ impl Architecture {
+@@ -937,10 +938,13 @@ impl Architecture {
          | Self::S390
          | Self::S390X
          | Self::X32
@@ -158,7 +158,7 @@ index c74c4767..1327fa0b 100644
      #[cfg(target_arch = "x86_64")]
      pub const CURRENT: Self = Self(Self::X64);
  
-@@ -954,6 +958,7 @@ negatable_names! { Architecture: u16, ARCHITECTURE_NAMES => [
+@@ -962,6 +966,7 @@ negatable_names! { Architecture: u16, ARCHITECTURE_NAMES => [
      b"arm" => ARM, b"ppc" => PPC, b"x32" => X32, b"x64" => X64,
      b"ia32" => IA32, b"mips" => MIPS, b"s390" => S390,
      b"arm64" => ARM64, b"ppc64" => PPC64, b"s390x" => S390X, b"mipsel" => MIPSEL,
@@ -167,7 +167,7 @@ index c74c4767..1327fa0b 100644
  
  // ─── Repository (data) ────────────────────────────────────────────────────
 diff --git a/src/js/node/os.ts b/src/js/node/os.ts
-index 3326d809..08a223b8 100644
+index 39ca250ef85..2e597f6d305 100644
 --- a/src/js/node/os.ts
 +++ b/src/js/node/os.ts
 @@ -88,18 +88,24 @@ function lazyCpus({ cpus, hostCpuCount }) {
@@ -198,17 +198,17 @@ index 3326d809..08a223b8 100644
 +      return arch === "arm64" || arch === "x64" || arch === "loong64" ? "LE" : "LE";
      },
      freemem: binding.freemem,
-     getPriority: binding.getPriority,
-@@ -108,7 +114,7 @@ function bound(binding) {
-     loadavg: binding.loadavg,
-     networkInterfaces: binding.networkInterfaces,
+     // Plain functions where Node's are, so that `new os.homedir()` does what it does there. The other four are not constructors in Node either.
+@@ -119,7 +125,7 @@ function bound(binding) {
+       return binding.networkInterfaces();
+     },
      platform: function () {
 -      return process.platform;
 +      return currentPlatform();
      },
      release: binding.release,
-     setPriority: binding.setPriority,
-@@ -117,15 +123,16 @@ function bound(binding) {
+     setPriority: function (pid, priority) {
+@@ -130,15 +136,16 @@ function bound(binding) {
      },
      totalmem: binding.totalmem,
      type: function () {
@@ -228,9 +228,9 @@ index 3326d809..08a223b8 100644
 -              : $bundleError("TODO: type");
 +              : "Unknown";
      },
-     uptime: binding.uptime,
-     userInfo: binding.userInfo,
-@@ -134,19 +141,23 @@ function bound(binding) {
+     uptime: function () {
+       return binding.uptime();
+@@ -151,19 +158,23 @@ function bound(binding) {
        // TODO: linux arm64 should also return "aarch64" (Node/uname compat) —
        // separate PR to avoid behavior change in the Android port.
        // FreeBSD: uname -m returns MACHINE ("arm64"/"amd64"), not MACHINE_ARCH.
@@ -262,7 +262,7 @@ index 3326d809..08a223b8 100644
      constants: $processBindingConstants.os,
    };
 diff --git a/src/jsc/bindings/BunCPUProfiler.cpp b/src/jsc/bindings/BunCPUProfiler.cpp
-index 978ab566..e072d794 100644
+index e514c555428..2e85b9a2ad8 100644
 --- a/src/jsc/bindings/BunCPUProfiler.cpp
 +++ b/src/jsc/bindings/BunCPUProfiler.cpp
 @@ -3,6 +3,7 @@
@@ -270,10 +270,10 @@ index 978ab566..e072d794 100644
  #include "helpers.h"
  #include "BunString.h"
 +#if ENABLE(SAMPLING_PROFILER)
+ #include <JavaScriptCore/FrameTracers.h>
  #include <JavaScriptCore/SamplingProfiler.h>
  #include <JavaScriptCore/VM.h>
- #include <JavaScriptCore/JSGlobalObject.h>
-@@ -17,6 +18,9 @@
+@@ -19,6 +20,9 @@
  #include <wtf/URL.h>
  #include <algorithm>
  #include <limits>
@@ -283,7 +283,7 @@ index 978ab566..e072d794 100644
  
  extern "C" void Bun__startCPUProfiler(JSC::VM* vm);
  extern "C" void Bun__stopCPUProfiler(JSC::VM* vm, BunString* outJSON, BunString* outText);
-@@ -27,6 +31,7 @@ void Bun__setSamplingInterval(int intervalMicroseconds)
+@@ -29,6 +33,7 @@ void Bun__setSamplingInterval(int intervalMicroseconds)
      Bun::setSamplingInterval(intervalMicroseconds);
  }
  
@@ -291,9 +291,9 @@ index 978ab566..e072d794 100644
  namespace Bun {
  
  // Store the profiling start time in microseconds since Unix epoch
-@@ -945,3 +950,41 @@ extern "C" void Bun__stopCPUProfiler(JSC::VM* vm, BunString* outJSON, BunString*
-     if (outText)
-         *outText = Bun::toStringRef(textResult);
+@@ -968,3 +973,45 @@ extern "C" void Bun__SamplingProfiler__report(JSC::VM* vm, BunString* out)
+     }
+     *out = Bun::toStringRef(report.toString());
  }
 +#else
 +namespace Bun {
@@ -332,9 +332,13 @@ index 978ab566..e072d794 100644
 +    if (outText)
 +        *outText = Bun::toStringRef(textResult);
 +}
++
++extern "C" void Bun__SamplingProfiler__report(JSC::VM*, BunString*)
++{
++}
 +#endif
 diff --git a/src/jsc/bindings/BunHeapProfiler.cpp b/src/jsc/bindings/BunHeapProfiler.cpp
-index c4a0647b..6b2f07db 100644
+index c4a0647b7eb..6b2f07dbc31 100644
 --- a/src/jsc/bindings/BunHeapProfiler.cpp
 +++ b/src/jsc/bindings/BunHeapProfiler.cpp
 @@ -953,8 +953,18 @@ extern "C" BunString Bun__generateHeapProfile(JSC::VM* vm)
@@ -357,10 +361,10 @@ index c4a0647b..6b2f07db 100644
 +    *out = Bun__generateHeapSnapshotV8(vm);
 +}
 diff --git a/src/jsc/bindings/BunProcess.cpp b/src/jsc/bindings/BunProcess.cpp
-index adaa1a5f..f7746bf6 100644
+index fa0e96e8186..565eafddbcb 100644
 --- a/src/jsc/bindings/BunProcess.cpp
 +++ b/src/jsc/bindings/BunProcess.cpp
-@@ -207,6 +207,8 @@ static JSValue constructArch(VM& vm, JSObject* processObject)
+@@ -205,6 +205,8 @@ static JSValue constructArch(VM& vm, JSObject* processObject)
      return JSC::jsString(vm, makeAtomString("x64"_s));
  #elif CPU(ARM64)
      return JSC::jsString(vm, makeAtomString("arm64"_s));
@@ -369,7 +373,7 @@ index adaa1a5f..f7746bf6 100644
  #else
  #error "Unknown architecture"
  #endif
-@@ -2931,6 +2933,9 @@ __attribute__((minsize)) static JSValue constructProcessConfigObject(VM& vm, JSO
+@@ -2987,6 +2989,9 @@ __attribute__((minsize)) static JSValue constructProcessConfigObject(VM& vm, JSO
  #elif CPU(ARM64)
      putDirectNamed(vm, variables, "host_arch"_s, JSC::jsString(vm, String("arm64"_s)));
      putDirectNamed(vm, variables, "target_arch"_s, JSC::jsString(vm, String("arm64"_s)));
@@ -380,7 +384,7 @@ index adaa1a5f..f7746bf6 100644
  #error "Unsupported architecture"
  #endif
 diff --git a/src/jsc/bindings/BunString.cpp b/src/jsc/bindings/BunString.cpp
-index 824e2c10..047f464d 100644
+index d278811da30..9c011c89748 100644
 --- a/src/jsc/bindings/BunString.cpp
 +++ b/src/jsc/bindings/BunString.cpp
 @@ -66,6 +66,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__createAtom(const char* b
@@ -407,7 +411,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(zero_is_throw)]] JSC::EncodedJSValue BunString__createUTF8ForJS(JSC::JSGlobalObject* globalObject, const char* ptr, size_t length)
  {
      auto& vm = JSC::getVM(globalObject);
-@@ -408,6 +418,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16Unitialized(siz
+@@ -432,6 +442,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16Unitialized(siz
      return { BunStringTag::WTFStringImpl, { .wtf = impl.leakRef() } };
  }
  
@@ -419,7 +423,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromLatin1Unitialized(size_t length)
  {
      ASSERT(length > 0);
-@@ -419,6 +434,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromLatin1Unitialized(si
+@@ -443,6 +458,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromLatin1Unitialized(si
      return { BunStringTag::WTFStringImpl, { .wtf = impl.leakRef() } };
  }
  
@@ -431,7 +435,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString BunString__fromUTF8(const char* bytes, size_t length)
  {
      ASSERT(length > 0);
-@@ -441,6 +461,11 @@ extern "C" BunString BunString__fromUTF8(const char* bytes, size_t length)
+@@ -465,6 +485,11 @@ extern "C" BunString BunString__fromUTF8(const char* bytes, size_t length)
      return Bun::toString(impl.leakRef());
  }
  
@@ -443,7 +447,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromLatin1(const char* bytes, size_t length)
  {
      ASSERT(length > 0);
-@@ -454,6 +479,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromLatin1(const char* b
+@@ -478,6 +503,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromLatin1(const char* b
      return { BunStringTag::WTFStringImpl, { .wtf = impl.leakRef() } };
  }
  
@@ -455,7 +459,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16ToLatin1(const char16_t* bytes, size_t length)
  {
      ASSERT(length > 0);
-@@ -470,6 +500,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16ToLatin1(const
+@@ -494,6 +524,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16ToLatin1(const
      return { BunStringTag::WTFStringImpl, { .wtf = impl.leakRef() } };
  }
  
@@ -467,7 +471,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16(const char16_t* bytes, size_t length)
  {
      ASSERT(length > 0);
-@@ -482,6 +517,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16(const char16_t
+@@ -506,6 +541,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromUTF16(const char16_t
      return { BunStringTag::WTFStringImpl, { .wtf = impl.leakRef() } };
  }
  
@@ -479,7 +483,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromBytes(const char* bytes, size_t length)
  {
      ASSERT(length > 0);
-@@ -492,6 +532,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromBytes(const char* by
+@@ -516,6 +556,11 @@ extern "C" [[ZIG_EXPORT(nothrow)]] BunString BunString__fromBytes(const char* by
      return BunString__fromUTF8(bytes, length);
  }
  
@@ -491,7 +495,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString BunString__createStaticExternal(const char* bytes, size_t length, bool isLatin1)
  {
      Ref<WTF::ExternalStringImpl> impl = isLatin1 ? WTF::ExternalStringImpl::createStatic({ reinterpret_cast<const Latin1Character*>(bytes), length }) :
-@@ -515,6 +560,11 @@ extern "C" BunString BunString__createStaticExternalUTF16WithHash(const char16_t
+@@ -539,6 +584,11 @@ extern "C" BunString BunString__createStaticExternalUTF16WithHash(const char16_t
      return { BunStringTag::WTFStringImpl, { .wtf = &impl.leakRef() } };
  }
  
@@ -503,7 +507,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString BunString__createExternal(const char* bytes, size_t length, bool isLatin1, void* ctx, void (*callback)(void* arg0, void* arg1, size_t arg2))
  {
      Ref<WTF::ExternalStringImpl> impl = isLatin1 ? WTF::ExternalStringImpl::create({ reinterpret_cast<const Latin1Character*>(bytes), length }, ctx, callback) :
-@@ -524,6 +574,11 @@ extern "C" BunString BunString__createExternal(const char* bytes, size_t length,
+@@ -548,6 +598,11 @@ extern "C" BunString BunString__createExternal(const char* bytes, size_t length,
      return { BunStringTag::WTFStringImpl, { .wtf = &impl.leakRef() } };
  }
  
@@ -515,7 +519,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(zero_is_throw)]] JSC::EncodedJSValue BunString__toJSON(
      JSC::JSGlobalObject* globalObject,
      const BunString* bunString)
-@@ -572,6 +627,11 @@ extern "C" BunString URL__getFileURLString(const BunString* filePath)
+@@ -596,6 +651,11 @@ extern "C" BunString URL__getFileURLString(const BunString* filePath)
      return Bun::toStringRef(WTF::URL::fileURLWithFileSystemPath(filePath->toWTFString()).stringWithoutFragmentIdentifier());
  }
  
@@ -527,7 +531,7 @@ index 824e2c10..047f464d 100644
  extern "C" size_t URL__originLength(const char* latin1_slice, size_t len)
  {
      WTF::String string = WTF::StringView(latin1_slice, len, true).toString();
-@@ -616,6 +676,11 @@ extern "C" BunString URL__getHrefFromJS(EncodedJSValue encodedValue, JSC::JSGlob
+@@ -640,6 +700,11 @@ extern "C" BunString URL__getHrefFromJS(EncodedJSValue encodedValue, JSC::JSGlob
      return Bun::toStringRef(url.string());
  }
  
@@ -539,7 +543,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString URL__getHref(const BunString* input)
  {
      auto&& str = input->toWTFString();
-@@ -626,6 +691,11 @@ extern "C" BunString URL__getHref(const BunString* input)
+@@ -650,6 +715,11 @@ extern "C" BunString URL__getHref(const BunString* input)
      return Bun::toStringRef(url.string());
  }
  
@@ -551,7 +555,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString URL__pathFromFileURL(const BunString* input)
  {
      auto&& str = input->toWTFString();
-@@ -636,6 +706,11 @@ extern "C" BunString URL__pathFromFileURL(const BunString* input)
+@@ -660,6 +730,11 @@ extern "C" BunString URL__pathFromFileURL(const BunString* input)
      return Bun::toStringRef(url.fileSystemPath());
  }
  
@@ -563,7 +567,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString URL__getHrefJoin(const BunString* baseStr, const BunString* relativeStr)
  {
      auto base = baseStr->toWTFString();
-@@ -647,6 +722,11 @@ extern "C" BunString URL__getHrefJoin(const BunString* baseStr, const BunString*
+@@ -671,6 +746,11 @@ extern "C" BunString URL__getHrefJoin(const BunString* baseStr, const BunString*
      return Bun::toStringRef(url.string());
  }
  
@@ -575,7 +579,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString URL__fragmentIdentifier(WTF::URL* url)
  {
      const auto& fragment = url->fragmentIdentifier().isEmpty()
-@@ -655,6 +735,11 @@ extern "C" BunString URL__fragmentIdentifier(WTF::URL* url)
+@@ -679,6 +759,11 @@ extern "C" BunString URL__fragmentIdentifier(WTF::URL* url)
      return Bun::toStringRef(fragment);
  }
  
@@ -587,7 +591,7 @@ index 824e2c10..047f464d 100644
  extern "C" WTF::URL* URL__fromString(const BunString* input)
  {
      auto&& str = input->toWTFString();
-@@ -670,6 +755,11 @@ extern "C" BunString URL__protocol(WTF::URL* url)
+@@ -694,6 +779,11 @@ extern "C" BunString URL__protocol(WTF::URL* url)
      return Bun::toStringRef(url->protocol().toString());
  }
  
@@ -599,7 +603,7 @@ index 824e2c10..047f464d 100644
  extern "C" void URL__deinit(WTF::URL* url)
  {
      delete url;
-@@ -680,16 +770,31 @@ extern "C" BunString URL__href(WTF::URL* url)
+@@ -704,16 +794,31 @@ extern "C" BunString URL__href(WTF::URL* url)
      return Bun::toStringRef(url->string());
  }
  
@@ -631,7 +635,7 @@ index 824e2c10..047f464d 100644
  /// Returns the host WITHOUT the port.
  ///
  /// Note that this does NOT match JS behavior, which returns the host with the port.
-@@ -702,6 +807,11 @@ extern "C" BunString URL__host(WTF::URL* url)
+@@ -726,6 +831,11 @@ extern "C" BunString URL__host(WTF::URL* url)
      return Bun::toStringRef(url->host().toString());
  }
  
@@ -643,7 +647,7 @@ index 824e2c10..047f464d 100644
  /// Returns the host WITH the port.
  ///
  /// Note that this does NOT match JS behavior which returns the host without the port.
-@@ -714,6 +824,11 @@ extern "C" BunString URL__hostname(WTF::URL* url)
+@@ -738,6 +848,11 @@ extern "C" BunString URL__hostname(WTF::URL* url)
      return Bun::toStringRef(url->hostAndPort());
  }
  
@@ -655,7 +659,7 @@ index 824e2c10..047f464d 100644
  extern "C" uint32_t URL__port(WTF::URL* url)
  {
      auto port = url->port();
-@@ -730,6 +845,11 @@ extern "C" BunString URL__pathname(WTF::URL* url)
+@@ -754,6 +869,11 @@ extern "C" BunString URL__pathname(WTF::URL* url)
      return Bun::toStringRef(url->path().toString());
  }
  
@@ -667,7 +671,7 @@ index 824e2c10..047f464d 100644
  WTF::String BunString::toWTFString() const
  {
      if (this->tag == BunStringTag::EncodedSlice) {
-@@ -831,6 +951,14 @@ extern "C" BunString BunString__createExternalGloballyAllocatedLatin1(
+@@ -855,6 +975,14 @@ extern "C" BunString BunString__createExternalGloballyAllocatedLatin1(
      return { BunStringTag::WTFStringImpl, { .wtf = &impl.leakRef() } };
  }
  
@@ -682,7 +686,7 @@ index 824e2c10..047f464d 100644
  extern "C" BunString BunString__createExternalGloballyAllocatedUTF16(
      const char16_t* bytes,
      size_t length)
-@@ -844,6 +972,14 @@ extern "C" BunString BunString__createExternalGloballyAllocatedUTF16(
+@@ -868,6 +996,14 @@ extern "C" BunString BunString__createExternalGloballyAllocatedUTF16(
      return { BunStringTag::WTFStringImpl, { .wtf = &impl.leakRef() } };
  }
  
@@ -698,7 +702,7 @@ index 824e2c10..047f464d 100644
  extern "C" [[ZIG_EXPORT(nothrow)]] bool WTFStringImpl__isThreadIsolated(
      const WTF::StringImpl* wtf)
 diff --git a/src/jsc/bindings/CPUFeatures.cpp b/src/jsc/bindings/CPUFeatures.cpp
-index 06355dcb..88986c45 100644
+index 06355dcb7f4..88986c45836 100644
 --- a/src/jsc/bindings/CPUFeatures.cpp
 +++ b/src/jsc/bindings/CPUFeatures.cpp
 @@ -135,6 +135,8 @@ extern "C" uint8_t bun_cpu_features()
@@ -711,7 +715,7 @@ index 06355dcb..88986c45 100644
  #error "Unknown architecture"
  #endif
 diff --git a/src/jsc/bindings/JSBigIntBinding.cpp b/src/jsc/bindings/JSBigIntBinding.cpp
-index 18ab3b56..04252fe0 100644
+index 18ab3b569c2..04252fe0dbf 100644
 --- a/src/jsc/bindings/JSBigIntBinding.cpp
 +++ b/src/jsc/bindings/JSBigIntBinding.cpp
 @@ -80,3 +80,8 @@ extern "C" BunString JSC__JSBigInt__toString(JSBigInt* bigInt, JSGlobalObject* g
@@ -724,10 +728,10 @@ index 18ab3b56..04252fe0 100644
 +    *out = JSC__JSBigInt__toString(bigInt, globalObject);
 +}
 diff --git a/src/jsc/bindings/NodeVM.cpp b/src/jsc/bindings/NodeVM.cpp
-index be18362b..d680a12c 100644
+index 5bb5239ffb3..703402bfcb1 100644
 --- a/src/jsc/bindings/NodeVM.cpp
 +++ b/src/jsc/bindings/NodeVM.cpp
-@@ -1009,7 +1009,12 @@ JSC_DEFINE_HOST_FUNCTION(jsNodeVmWasmDisallowed, (JSC::JSGlobalObject * globalOb
+@@ -1015,7 +1015,12 @@ JSC_DEFINE_HOST_FUNCTION(jsNodeVmWasmDisallowed, (JSC::JSGlobalObject * globalOb
  {
      VM& vm = globalObject->vm();
      auto scope = DECLARE_THROW_SCOPE(vm);
@@ -741,7 +745,7 @@ index be18362b..d680a12c 100644
      RETURN_IF_EXCEPTION(scope, {});
      scope.throwException(globalObject, error);
      return {};
-@@ -1021,7 +1026,12 @@ JSC_DEFINE_HOST_FUNCTION(jsNodeVmWasmCompileDisallowed, (JSC::JSGlobalObject * g
+@@ -1027,7 +1032,12 @@ JSC_DEFINE_HOST_FUNCTION(jsNodeVmWasmCompileDisallowed, (JSC::JSGlobalObject * g
  {
      VM& vm = globalObject->vm();
      auto scope = DECLARE_THROW_SCOPE(vm);
@@ -755,45 +759,8 @@ index be18362b..d680a12c 100644
      RETURN_IF_EXCEPTION(scope, {});
      RELEASE_AND_RETURN(scope, JSValue::encode(JSC::JSPromise::rejectedPromise(globalObject, error)));
  }
-diff --git a/src/jsc/bindings/NodeVMScript.cpp b/src/jsc/bindings/NodeVMScript.cpp
-index 3bc98c92..27313a62 100644
---- a/src/jsc/bindings/NodeVMScript.cpp
-+++ b/src/jsc/bindings/NodeVMScript.cpp
-@@ -17,6 +17,12 @@
- 
- #include <bit>
- 
-+#if !ENABLE(JIT)
-+namespace JSC::LLInt {
-+void setEntrypoint(CodeBlock*);
-+}
-+#endif
-+
- namespace Bun {
- using namespace NodeVM;
- 
-@@ -195,6 +201,7 @@ constructScript(JSGlobalObject* globalObject, CallFrame* callFrame, JSValue newT
-                 codeBlock = JSC::ProgramCodeBlock::create(vm, executable, unlinkedBlock, jsScope);
-                 RETURN_IF_EXCEPTION(scope, {});
-             }
-+#if ENABLE(JIT)
-             JSC::CompilationResult compilationResult = JIT::compileSync(vm, codeBlock, JITCompilationEffort::JITCompilationCanFail);
-             if (compilationResult != JSC::CompilationResult::CompilationFailed) {
-                 executable->installCode(codeBlock);
-@@ -202,6 +209,11 @@ constructScript(JSGlobalObject* globalObject, CallFrame* callFrame, JSValue newT
-             } else {
-                 script->cachedDataRejected(TriState::True);
-             }
-+#else
-+            JSC::LLInt::setEntrypoint(codeBlock);
-+            executable->installCode(codeBlock);
-+            script->cachedDataRejected(TriState::False);
-+#endif
-         }
-     } else if (script->options().produceCachedData)
-         script->cacheBytecode();
 diff --git a/src/jsc/bindings/PathInlines.h b/src/jsc/bindings/PathInlines.h
-index 49abea25..927d9985 100644
+index 49abea253b3..927d9985069 100644
 --- a/src/jsc/bindings/PathInlines.h
 +++ b/src/jsc/bindings/PathInlines.h
 @@ -55,7 +55,7 @@ ALWAYS_INLINE bool isAbsolutePath(WTF::String input)
@@ -815,10 +782,10 @@ index 49abea25..927d9985 100644
      return out.transferToWTFString();
  }
 diff --git a/src/jsc/bindings/ZigGlobalObject.cpp b/src/jsc/bindings/ZigGlobalObject.cpp
-index cd293aaf..a9a40141 100644
+index 7f4ae0c3aac..374f2078979 100644
 --- a/src/jsc/bindings/ZigGlobalObject.cpp
 +++ b/src/jsc/bindings/ZigGlobalObject.cpp
-@@ -150,8 +150,10 @@
+@@ -151,8 +151,10 @@
  #include "streams/JSTransformStreamDefaultController.h"
  #include "JSURLPattern.h"
  #include "JSURLSearchParams.h"
@@ -829,7 +796,7 @@ index cd293aaf..a9a40141 100644
  #include "JSWebSocket.h"
  #include "JSWorker.h"
  #include "streams/JSWritableStream.h"
-@@ -234,6 +236,7 @@
+@@ -235,6 +237,7 @@
  #endif
  
  #include <wtf/NumberOfCores.h>
@@ -837,7 +804,7 @@ index cd293aaf..a9a40141 100644
  
  using namespace Bun;
  
-@@ -308,9 +311,43 @@ extern "C" void JSCInitialize(const char* envp[], size_t envc, void (*onCrash)(c
+@@ -320,9 +323,43 @@ extern "C" void JSCInitialize(const char* envp[], size_t envc, void (*onCrash)(c
  #else
              JSC::Options::useWasm() = true;
  #endif
@@ -881,7 +848,7 @@ index cd293aaf..a9a40141 100644
              // JSC::Options::useSigillCrashAnalyzer() = true;
              JSC::Options::useSourceProviderCache() = true;
              // JSC::Options::useUnlinkedCodeBlockJettisoning() = false;
-@@ -1061,8 +1098,13 @@ const JSC::GlobalObjectMethodTable& GlobalObject::globalObjectMethodTable()
+@@ -1108,8 +1145,13 @@ const JSC::GlobalObjectMethodTable& GlobalObject::globalObjectMethodTable()
          &scriptExecutionStatus,
          &unsafeEvalNoop, // reportViolationForUnsafeEval
          nullptr, // defaultLanguage
@@ -895,7 +862,7 @@ index cd293aaf..a9a40141 100644
          &deriveShadowRealmGlobalObject,
          &codeForEval, // codeForEval
          &canCompileStrings, // canCompileStrings
-@@ -1090,8 +1132,13 @@ const JSC::GlobalObjectMethodTable& EvalGlobalObject::globalObjectMethodTable()
+@@ -1137,8 +1179,13 @@ const JSC::GlobalObjectMethodTable& EvalGlobalObject::globalObjectMethodTable()
          &scriptExecutionStatus,
          &unsafeEvalNoop, // reportViolationForUnsafeEval
          nullptr, // defaultLanguage
@@ -909,7 +876,7 @@ index cd293aaf..a9a40141 100644
          &deriveShadowRealmGlobalObject,
          &codeForEval, // codeForEval
          &canCompileStrings, // canCompileStrings
-@@ -1119,8 +1166,13 @@ const JSC::GlobalObjectMethodTable& StandaloneGlobalObject::globalObjectMethodTa
+@@ -1166,8 +1213,13 @@ const JSC::GlobalObjectMethodTable& StandaloneGlobalObject::globalObjectMethodTa
          &scriptExecutionStatus,
          &unsafeEvalNoop, // reportViolationForUnsafeEval
          nullptr, // defaultLanguage
@@ -923,7 +890,7 @@ index cd293aaf..a9a40141 100644
          &deriveShadowRealmGlobalObject,
          &codeForEval, // codeForEval
          &canCompileStrings, // canCompileStrings
-@@ -2685,9 +2737,11 @@ void GlobalObject::finishCreation(VM& vm)
+@@ -2704,9 +2756,11 @@ void GlobalObject::finishCreation(VM& vm)
          { OBJECT_OFFSETOF(GlobalObject, m_utilInspectStylizeNoColorFunction), [](const LazyProperty<JSGlobalObject, JSFunction>::Initializer& init) {
               init.set(JSC::JSFunction::create(init.vm, init.owner, utilInspectStylizeWithNoColorCodeGenerator(init.vm), init.owner));
           } },
@@ -935,7 +902,7 @@ index cd293aaf..a9a40141 100644
          { OBJECT_OFFSETOF(GlobalObject, m_nativeMicrotaskTrampoline), [](const LazyProperty<JSGlobalObject, JSFunction>::Initializer& init) {
               init.set(JSFunction::create(init.vm, init.owner, 2, ""_s, functionNativeMicrotaskTrampoline, ImplementationVisibility::Private));
           } },
-@@ -4312,6 +4366,7 @@ JSC::JSValue EvalGlobalObject::moduleLoaderEvaluate(JSGlobalObject* lexicalGloba
+@@ -4409,6 +4463,7 @@ JSC::JSValue EvalGlobalObject::moduleLoaderEvaluate(JSGlobalObject* lexicalGloba
      return result;
  }
  
@@ -943,7 +910,7 @@ index cd293aaf..a9a40141 100644
  extern "C" JSC::EncodedJSValue Zig__GlobalObject__getBodyStreamOrBytesForWasmStreaming(JSGlobalObject*, EncodedJSValue response, JSC::Wasm::StreamingCompiler* compiler);
  
  extern "C" void JSC__Wasm__StreamingCompiler__addBytes(JSC::Wasm::StreamingCompiler* compiler, const uint8_t* spanPtr, size_t spanSize)
-@@ -4374,6 +4429,7 @@ void GlobalObject::instantiateStreaming(JSGlobalObject* globalObject, JSC::JSPro
+@@ -4471,6 +4526,7 @@ void GlobalObject::instantiateStreaming(JSGlobalObject* globalObject, JSC::JSPro
  {
      handleResponseOnStreamingAction(globalObject, promise, source, JSC::Wasm::CompilerMode::FullCompile, importObject, WTF::move(compileOptions));
  }
@@ -952,10 +919,10 @@ index cd293aaf..a9a40141 100644
  GlobalObject::PromiseFunctions GlobalObject::promiseHandlerID(Zig::FFIFunction handler)
  {
 diff --git a/src/jsc/bindings/ZigSourceProvider.cpp b/src/jsc/bindings/ZigSourceProvider.cpp
-index cdc5d027..8c6c57ab 100644
+index bf82e7bd284..6b7aa843bc9 100644
 --- a/src/jsc/bindings/ZigSourceProvider.cpp
 +++ b/src/jsc/bindings/ZigSourceProvider.cpp
-@@ -408,6 +408,11 @@ extern "C" BunString ZigSourceProvider__getSourceSlice(SourceProvider* provider)
+@@ -410,6 +410,11 @@ extern "C" BunString ZigSourceProvider__getSourceSlice(SourceProvider* provider)
      return Bun::toStringView(provider->source());
  }
  
@@ -968,10 +935,10 @@ index cdc5d027..8c6c57ab 100644
  
  namespace Bun {
 diff --git a/src/jsc/bindings/bindings.cpp b/src/jsc/bindings/bindings.cpp
-index b0f54b83..6ccc4dbd 100644
+index 0f9b64fd372..0aebc9037df 100644
 --- a/src/jsc/bindings/bindings.cpp
 +++ b/src/jsc/bindings/bindings.cpp
-@@ -2696,6 +2696,11 @@ BunString WebCore__DOMURL__fileSystemPath(WebCore::DOMURL* arg0, int* errorCode)
+@@ -2703,6 +2703,11 @@ BunString WebCore__DOMURL__fileSystemPath(WebCore::DOMURL* arg0, int* errorCode)
      return BunString { BunStringTag::Dead, nullptr };
  }
  
@@ -983,35 +950,71 @@ index b0f54b83..6ccc4dbd 100644
  // Taken from unwrapBoxedPrimitive in JSONObject.cpp in WebKit
  extern "C" JSC::EncodedJSValue JSC__JSValue__unwrapBoxedPrimitive(JSGlobalObject* globalObject, EncodedJSValue encodedValue)
  {
+@@ -3589,6 +3594,7 @@ CPP_DECL bool JSC__JSValue__canBeFreedWhilePinned(JSC::EncodedJSValue v)
+ // A fixed-length buffer doesn't point to its memory, so this checks every live one.
+ CPP_DECL JSC::EncodedJSValue JSC__JSValue__findWasmMemory(JSC::EncodedJSValue v, size_t* out_offset)
+ {
++#if ENABLE(WEBASSEMBLY)
+     auto value = JSC::JSValue::decode(v);
+     auto* buf = existingArrayBuffer(value);
+     if (!buf || !buf->isWasmMemory() || buf->isShared())
+@@ -3607,6 +3613,10 @@ CPP_DECL JSC::EncodedJSValue JSC__JSValue__findWasmMemory(JSC::EncodedJSValue v,
+     });
+     space->forEachDirectory([](JSC::BlockDirectory& directory) { directory.resumeAllocating(); });
+     return JSC::JSValue::encode(found);
++#else
++    *out_offset = 0;
++    return {};
++#endif
+ }
+ 
+ // Returns the current byte range of `v`, a buffer, a view or a WebAssembly.Memory. Returns null and 0 if it's detached or out of bounds.
+@@ -3626,11 +3636,14 @@ CPP_DECL void JSC__JSValue__arrayBufferExtent(JSC::EncodedJSValue v, uint8_t** o
+             *out_len = buf->byteLength();
+             return;
+         }
+-    } else if (auto* memory = dynamicDowncast<JSC::JSWebAssemblyMemory>(value)) {
++    }
++#if ENABLE(WEBASSEMBLY)
++    else if (auto* memory = dynamicDowncast<JSC::JSWebAssemblyMemory>(value)) {
+         *out_ptr = static_cast<uint8_t*>(memory->basePointer());
+         *out_len = memory->memory().size();
+         return;
+     }
++#endif
+     *out_ptr = nullptr;
+     *out_len = 0;
+ }
 diff --git a/src/jsc/bindings/libuv/generate_uv_posix_stubs_constants.ts b/src/jsc/bindings/libuv/generate_uv_posix_stubs_constants.ts
-index b28f652e..f60ab1f1 100644
+index 242303babc6..e9d4bcdf478 100644
 --- a/src/jsc/bindings/libuv/generate_uv_posix_stubs_constants.ts
 +++ b/src/jsc/bindings/libuv/generate_uv_posix_stubs_constants.ts
-@@ -28,14 +28,17 @@ export const symbols = [
-   "uv_check_init",
-   "uv_check_start",
-   "uv_check_stop",
+@@ -31,15 +31,18 @@ export const symbols = [
+   // "uv_check_init",
+   // "uv_check_start",
+   // "uv_check_stop",
 -  "uv_clock_gettime",
-+  // Defined in uv-posix-polyfills.cpp
++  // Defined in uv-posix-polyfills.c
 +  // "uv_clock_gettime",
-   "uv_close",
+   // Defined in src/runtime/napi/uv_posix.rs
+   // "uv_close",
 -  "uv_cond_broadcast",
 -  "uv_cond_destroy",
 -  "uv_cond_init",
 -  "uv_cond_signal",
-+  // Defined in uv-posix-polyfills.cpp
++  // Defined in uv-posix-polyfills.c
 +  // "uv_cond_broadcast",
 +  // "uv_cond_destroy",
 +  // "uv_cond_init",
 +  // "uv_cond_signal",
    "uv_cond_timedwait",
 -  "uv_cond_wait",
-+  // Defined in uv-posix-polyfills.cpp
++  // Defined in uv-posix-polyfills.c
 +  // "uv_cond_wait",
    "uv_cpu_info",
    "uv_cpumask_size",
-   "uv_cwd",
-@@ -114,7 +117,8 @@ export const symbols = [
+   // Defined in uv-posix-polyfills.c
+@@ -121,7 +124,8 @@ export const symbols = [
    "uv_getnameinfo",
    "uv_getrusage",
    "uv_getrusage_thread",
@@ -1019,10 +1022,10 @@ index b28f652e..f60ab1f1 100644
 +  // Defined in uv-posix-polyfills.cpp
 +  // "uv_gettimeofday",
    "uv_guess_handle",
-   "uv_handle_get_data",
-   "uv_handle_get_loop",
-@@ -231,19 +235,21 @@ export const symbols = [
-   "uv_req_type_name",
+   // Defined in uv-posix-polyfills.c
+   // "uv_handle_get_data",
+@@ -248,19 +252,21 @@ export const symbols = [
+   // "uv_req_type_name",
    "uv_resident_set_memory",
    "uv_run",
 -  "uv_rwlock_destroy",
@@ -1056,20 +1059,8 @@ index b28f652e..f60ab1f1 100644
    "uv_send_buffer_size",
    "uv_set_process_title",
    "uv_setup_args",
-@@ -328,8 +334,9 @@ export const symbols = [
-   "uv_uptime",
-   "uv_utf16_length_as_wtf8",
-   "uv_utf16_to_wtf8",
--  "uv_version",
--  "uv_version_string",
-+  // Defined in uv-posix-polyfills.cpp
-+  // "uv_version",
-+  // "uv_version_string",
-   "uv_walk",
-   "uv_write",
-   "uv_write2",
 diff --git a/src/jsc/bindings/uv-posix-polyfills.c b/src/jsc/bindings/uv-posix-polyfills.c
-index 19ae7e50..0d776108 100644
+index a7789cce367..c8f224fe21a 100644
 --- a/src/jsc/bindings/uv-posix-polyfills.c
 +++ b/src/jsc/bindings/uv-posix-polyfills.c
 @@ -3,6 +3,8 @@
@@ -1080,8 +1071,8 @@ index 19ae7e50..0d776108 100644
 +#include <sys/time.h>
  #include <unistd.h>
  #include <stdlib.h>
- 
-@@ -54,6 +56,41 @@ UV_EXTERN uint64_t uv_hrtime(void)
+ #include <string.h>
+@@ -102,6 +104,41 @@ UV_EXTERN uint64_t uv_hrtime(void)
      return uv__hrtime(UV_CLOCK_PRECISE);
  }
  
@@ -1123,8 +1114,8 @@ index 19ae7e50..0d776108 100644
  // Copy-pasted from libuv
  UV_EXTERN void uv_mutex_destroy(uv_mutex_t* mutex)
  {
-@@ -130,4 +167,136 @@ UV_EXTERN void uv_mutex_unlock(uv_mutex_t* mutex)
-         abort();
+@@ -319,4 +356,126 @@ UV_EXTERN int uv_open_osfhandle(uv_os_fd_t os_fd)
+     return os_fd;
  }
  
 +UV_EXTERN void uv_rwlock_destroy(uv_rwlock_t* rwlock)
@@ -1249,22 +1240,12 @@ index 19ae7e50..0d776108 100644
 +        abort();
 +}
 +
-+UV_EXTERN unsigned int uv_version(void)
-+{
-+    return UV_VERSION_HEX;
-+}
-+
-+UV_EXTERN const char* uv_version_string(void)
-+{
-+    return "1.51.0";
-+}
-+
  #endif
 diff --git a/src/jsc/bindings/uv-posix-stubs.c b/src/jsc/bindings/uv-posix-stubs.c
-index 04868a91..389e58a6 100644
+index e0254a2735c..4b0d74c74bb 100644
 --- a/src/jsc/bindings/uv-posix-stubs.c
 +++ b/src/jsc/bindings/uv-posix-stubs.c
-@@ -94,42 +94,12 @@ UV_EXTERN int uv_check_stop(uv_check_t* check)
+@@ -56,36 +56,6 @@ UV_EXTERN int uv_chdir(const char* dir)
      __builtin_unreachable();
  }
  
@@ -1274,12 +1255,6 @@ index 04868a91..389e58a6 100644
 -    __builtin_unreachable();
 -}
 -
- UV_EXTERN void uv_close(uv_handle_t* handle, uv_close_cb close_cb)
- {
-     __bun_throw_not_implemented("uv_close");
-     __builtin_unreachable();
- }
- 
 -UV_EXTERN void uv_cond_broadcast(uv_cond_t* cond)
 -{
 -    __bun_throw_not_implemented("uv_cond_broadcast");
@@ -1307,7 +1282,7 @@ index 04868a91..389e58a6 100644
  UV_EXTERN int uv_cond_timedwait(uv_cond_t* cond,
      uv_mutex_t* mutex,
      uint64_t timeout)
-@@ -138,12 +108,6 @@ UV_EXTERN int uv_cond_timedwait(uv_cond_t* cond,
+@@ -94,12 +64,6 @@ UV_EXTERN int uv_cond_timedwait(uv_cond_t* cond,
      __builtin_unreachable();
  }
  
@@ -1320,7 +1295,7 @@ index 04868a91..389e58a6 100644
  UV_EXTERN int uv_cpu_info(uv_cpu_info_t** cpu_infos, int* count)
  {
      __bun_throw_not_implemented("uv_cpu_info");
-@@ -776,12 +740,6 @@ UV_EXTERN int uv_getrusage_thread(uv_rusage_t* rusage)
+@@ -714,12 +678,6 @@ UV_EXTERN int uv_getrusage_thread(uv_rusage_t* rusage)
      __builtin_unreachable();
  }
  
@@ -1333,7 +1308,7 @@ index 04868a91..389e58a6 100644
  UV_EXTERN uv_handle_type uv_guess_handle(uv_file file)
  {
      __bun_throw_not_implemented("uv_guess_handle");
-@@ -1423,84 +1381,6 @@ UV_EXTERN int uv_run(uv_loop_t*, uv_run_mode mode)
+@@ -1202,84 +1160,6 @@ UV_EXTERN int uv_run(uv_loop_t*, uv_run_mode mode)
      __builtin_unreachable();
  }
  
@@ -1418,27 +1393,8 @@ index 04868a91..389e58a6 100644
  UV_EXTERN int uv_send_buffer_size(uv_handle_t* handle, int* value)
  {
      __bun_throw_not_implemented("uv_send_buffer_size");
-@@ -2065,18 +1945,6 @@ UV_EXTERN int uv_utf16_to_wtf8(const uint16_t* utf16,
-     __builtin_unreachable();
- }
- 
--UV_EXTERN unsigned int uv_version(void)
--{
--    __bun_throw_not_implemented("uv_version");
--    __builtin_unreachable();
--}
--
--UV_EXTERN const char* uv_version_string(void)
--{
--    __bun_throw_not_implemented("uv_version_string");
--    __builtin_unreachable();
--}
--
- UV_EXTERN void uv_walk(uv_loop_t* loop, uv_walk_cb walk_cb, void* arg)
- {
-     __bun_throw_not_implemented("uv_walk");
 diff --git a/src/jsc/bindings/v8/V8CpuProfiler.cpp b/src/jsc/bindings/v8/V8CpuProfiler.cpp
-index 828db20f..34cf6385 100644
+index 828db20f85e..34cf6385e36 100644
 --- a/src/jsc/bindings/v8/V8CpuProfiler.cpp
 +++ b/src/jsc/bindings/v8/V8CpuProfiler.cpp
 @@ -3,7 +3,9 @@
@@ -1515,7 +1471,7 @@ index 828db20f..34cf6385 100644
      delete impl;
  }
 diff --git a/src/jsc/bindings/webcore/JSWasmStreamingCompiler.cpp b/src/jsc/bindings/webcore/JSWasmStreamingCompiler.cpp
-index 0eff1663..b5fdfc86 100644
+index 0eff1663acc..b5fdfc86a27 100644
 --- a/src/jsc/bindings/webcore/JSWasmStreamingCompiler.cpp
 +++ b/src/jsc/bindings/webcore/JSWasmStreamingCompiler.cpp
 @@ -1,4 +1,7 @@
@@ -1533,7 +1489,7 @@ index 0eff1663..b5fdfc86 100644
 +
 +#endif
 diff --git a/src/jsc/bindings/webcore/JSWasmStreamingCompiler.h b/src/jsc/bindings/webcore/JSWasmStreamingCompiler.h
-index 0c79276d..7a06ac75 100644
+index 0c79276d8ea..7a06ac75eb1 100644
 --- a/src/jsc/bindings/webcore/JSWasmStreamingCompiler.h
 +++ b/src/jsc/bindings/webcore/JSWasmStreamingCompiler.h
 @@ -1,5 +1,7 @@
@@ -1551,10 +1507,25 @@ index 0c79276d..7a06ac75 100644
 +
 +#endif
 diff --git a/src/jsc/bindings/webcore/SerializedScriptValue.cpp b/src/jsc/bindings/webcore/SerializedScriptValue.cpp
-index cea213dc..f9e7d44f 100644
+index a924cb5860f..dab6fd58666 100644
 --- a/src/jsc/bindings/webcore/SerializedScriptValue.cpp
 +++ b/src/jsc/bindings/webcore/SerializedScriptValue.cpp
-@@ -2593,12 +2593,13 @@ private:
+@@ -2551,12 +2551,13 @@ private:
+         ptr += length * sizeof(char16_t);
+ #else
+         std::span<char16_t> characters;
+-        str = String::createUninitialized(length, characters);
++        auto string = String::createUninitialized(length, characters);
+         for (unsigned i = 0; i < length; ++i) {
+             uint16_t c;
+             readLittleEndian(ptr, end, c);
+             characters[i] = c;
+         }
++        str = Identifier::fromString(vm, string);
+ #endif
+         return true;
+     }
+@@ -2597,12 +2598,13 @@ private:
          ptr += length * sizeof(char16_t);
  #else
          std::span<char16_t> characters;
@@ -1570,7 +1541,7 @@ index cea213dc..f9e7d44f 100644
          return true;
      }
 diff --git a/src/jsc/bindings/webcore/Worker.cpp b/src/jsc/bindings/webcore/Worker.cpp
-index 15b0b9ff..2312652d 100644
+index 3922915cf2a..b25274bc821 100644
 --- a/src/jsc/bindings/webcore/Worker.cpp
 +++ b/src/jsc/bindings/webcore/Worker.cpp
 @@ -195,10 +195,10 @@ extern "C" void WebWorker__parentContextWillDestroy(WorkerMessagingProxy* proxy)
@@ -1587,7 +1558,7 @@ index 15b0b9ff..2312652d 100644
      init.message = messageStr;
      init.error = error;
 diff --git a/src/jsc/bindings/workaround-missing-symbols.cpp b/src/jsc/bindings/workaround-missing-symbols.cpp
-index 0ee12baf..ff8f85ef 100644
+index 0ee12bafda1..ff8f85efc85 100644
 --- a/src/jsc/bindings/workaround-missing-symbols.cpp
 +++ b/src/jsc/bindings/workaround-missing-symbols.cpp
 @@ -100,6 +100,9 @@ std::atomic<int> wtfStringCopyCount;
@@ -1652,7 +1623,7 @@ index 0ee12baf..ff8f85ef 100644
  // Group C: thin syscall wrappers added in 2.27/2.28. Kernel has had the
  // syscalls since 4.5 (copy_file_range), 3.17 (memfd_create), 4.11 (statx);
 diff --git a/src/jsc/modules/BunJSCModule.h b/src/jsc/modules/BunJSCModule.h
-index 588707ba..bc906271 100644
+index da51a37f6aa..f6233b8718f 100644
 --- a/src/jsc/modules/BunJSCModule.h
 +++ b/src/jsc/modules/BunJSCModule.h
 @@ -30,13 +30,18 @@
@@ -1674,7 +1645,7 @@ index 588707ba..bc906271 100644
  #include <wtf/text/WTFString.h>
  
  #include "BunProcess.h"
-@@ -464,6 +469,10 @@ JSC_DEFINE_HOST_FUNCTION(functionStartSamplingProfiler,
+@@ -465,6 +470,10 @@ JSC_DEFINE_HOST_FUNCTION(functionStartSamplingProfiler,
          JSC::CallFrame* callFrame))
  {
      auto& vm = JSC::getVM(globalObject);
@@ -1685,7 +1656,7 @@ index 588707ba..bc906271 100644
      JSC::SamplingProfiler& samplingProfiler = vm.ensureSamplingProfiler(WTF::Stopwatch::create());
  
      JSC::JSValue directoryValue = callFrame->argument(0);
-@@ -496,6 +505,7 @@ JSC_DEFINE_HOST_FUNCTION(functionStartSamplingProfiler,
+@@ -503,6 +512,7 @@ JSC_DEFINE_HOST_FUNCTION(functionStartSamplingProfiler,
      samplingProfiler.noticeCurrentThreadAsJSCExecutionThread();
      samplingProfiler.start();
      return JSC::JSValue::encode(jsUndefined());
@@ -1693,7 +1664,7 @@ index 588707ba..bc906271 100644
  }
  
  JSC_DECLARE_HOST_FUNCTION(functionSamplingProfilerStackTraces);
-@@ -504,8 +514,11 @@ JSC_DEFINE_HOST_FUNCTION(functionSamplingProfilerStackTraces,
+@@ -511,8 +521,11 @@ JSC_DEFINE_HOST_FUNCTION(functionSamplingProfilerStackTraces,
          JSC::CallFrame*))
  {
      auto& vm = JSC::getVM(globalObject);
@@ -1706,15 +1677,15 @@ index 588707ba..bc906271 100644
  
      if (!vm.samplingProfiler())
          return JSC::JSValue::encode(throwException(
-@@ -516,6 +529,7 @@ JSC_DEFINE_HOST_FUNCTION(functionSamplingProfilerStackTraces,
-     JSC::EncodedJSValue result = JSC::JSValue::encode(JSONParse(globalObject, jsonString));
-     scope.releaseAssertNoException();
-     return result;
+@@ -521,6 +534,7 @@ JSC_DEFINE_HOST_FUNCTION(functionSamplingProfilerStackTraces,
+ 
+     WTF::String jsonString = vm.samplingProfiler()->stackTracesAsJSON()->toJSONString();
+     RELEASE_AND_RETURN(scope, JSC::JSValue::encode(JSONParse(globalObject, jsonString)));
 +#endif
  }
  
  JSC_DECLARE_HOST_FUNCTION(functionGetRandomSeed);
-@@ -609,7 +623,11 @@ JSC_DECLARE_HOST_FUNCTION(functionTotalCompileTime);
+@@ -614,7 +628,11 @@ JSC_DECLARE_HOST_FUNCTION(functionTotalCompileTime);
  JSC_DEFINE_HOST_FUNCTION(functionTotalCompileTime,
      (JSGlobalObject*, CallFrame*))
  {
@@ -1726,7 +1697,7 @@ index 588707ba..bc906271 100644
  }
  
  JSC_DECLARE_HOST_FUNCTION(functionGetProtectedObjects);
-@@ -690,6 +708,10 @@ JSC_DEFINE_HOST_FUNCTION(functionSetTimeZone, (JSGlobalObject * globalObject, Ca
+@@ -699,6 +717,10 @@ JSC_DEFINE_HOST_FUNCTION(functionSetTimeZone, (JSGlobalObject * globalObject, Ca
  JSC_DEFINE_HOST_FUNCTION(functionRunProfiler, (JSGlobalObject * globalObject, CallFrame* callFrame))
  {
      auto& vm = JSC::getVM(globalObject);
@@ -1737,7 +1708,7 @@ index 588707ba..bc906271 100644
      JSC::SamplingProfiler& samplingProfiler = vm.ensureSamplingProfiler(WTF::Stopwatch::create());
  
      JSC::JSValue callbackValue = callFrame->argument(0);
-@@ -799,6 +821,7 @@ JSC_DEFINE_HOST_FUNCTION(functionRunProfiler, (JSGlobalObject * globalObject, Ca
+@@ -808,6 +830,7 @@ JSC_DEFINE_HOST_FUNCTION(functionRunProfiler, (JSGlobalObject * globalObject, Ca
  
      JSValue result = report(vm, globalObject);
      RELEASE_AND_RETURN(throwScope, JSValue::encode(result));
@@ -1746,7 +1717,7 @@ index 588707ba..bc906271 100644
  
  JSC_DECLARE_HOST_FUNCTION(functionGenerateHeapSnapshotForDebugging);
 diff --git a/src/jsc/resolve_path_jsc.rs b/src/jsc/resolve_path_jsc.rs
-index 5c21270e..9a463231 100644
+index 5c21270e584..9a4632316d7 100644
 --- a/src/jsc/resolve_path_jsc.rs
 +++ b/src/jsc/resolve_path_jsc.rs
 @@ -11,7 +11,8 @@ use bun_paths::resolve_path;
@@ -1767,7 +1738,7 @@ index 5c21270e..9a463231 100644
 +    *out = BunString::clone_utf8(out_slice);
  }
 diff --git a/src/jsc/web_worker.rs b/src/jsc/web_worker.rs
-index af673c56..736e6a2b 100644
+index d8b2f4e161b..ae2cc1f109b 100644
 --- a/src/jsc/web_worker.rs
 +++ b/src/jsc/web_worker.rs
 @@ -169,7 +169,7 @@ unsafe extern "C" {
@@ -1779,7 +1750,7 @@ index af673c56..736e6a2b 100644
          err: JSValue,
      );
      safe fn Bun__freeSharedHeaderBufferForThreadExit();
-@@ -1159,7 +1159,7 @@ impl WebWorker {
+@@ -1132,7 +1132,7 @@ impl WebWorker {
              }
          };
          let dispatch = jsc::host_fn::from_js_host_call_generic(global, || {
@@ -1788,7 +1759,7 @@ index af673c56..736e6a2b 100644
          });
          if let Err(e) = dispatch {
              let _ = crate::task::report_error_or_terminate(global, e);
-@@ -1240,7 +1240,7 @@ fn on_unhandled_rejection(
+@@ -1216,7 +1216,7 @@ fn on_unhandled_rejection(
          WebWorker__dispatchError(
              global_object,
              worker.messaging_proxy,
@@ -1798,10 +1769,10 @@ index af673c56..736e6a2b 100644
          );
      })
 diff --git a/src/options_types/compile_target.rs b/src/options_types/compile_target.rs
-index e4ca61a3..f8eb027c 100644
+index 2742e9d5e02..5f852c1aa1d 100644
 --- a/src/options_types/compile_target.rs
 +++ b/src/options_types/compile_target.rs
-@@ -435,6 +435,7 @@ impl CompileTarget {
+@@ -439,6 +439,7 @@ impl CompileTarget {
              Architecture::X64 => b"\"x64\"",
              Architecture::Arm64 => b"\"arm64\"",
              Architecture::Wasm => b"\"wasm\"",
@@ -1810,7 +1781,7 @@ index e4ca61a3..f8eb027c 100644
          const VERSION: &[u8] =
              const_format::concatcp!("\"", bun_core::Global::package_json_version, "\"").as_bytes();
 diff --git a/src/platform/linux.rs b/src/platform/linux.rs
-index 7fc5c01e..82cfc4c3 100644
+index 7fc5c01e420..82cfc4c3c90 100644
 --- a/src/platform/linux.rs
 +++ b/src/platform/linux.rs
 @@ -71,7 +71,28 @@ unsafe fn raw_syscall6(
@@ -1844,7 +1815,7 @@ index 7fc5c01e..82cfc4c3 100644
  }
  
 diff --git a/src/runtime/bake/BakeGlobalObject.cpp b/src/runtime/bake/BakeGlobalObject.cpp
-index caf5a171..9ede5c00 100644
+index 9445a5b238e..b20e6414ab1 100644
 --- a/src/runtime/bake/BakeGlobalObject.cpp
 +++ b/src/runtime/bake/BakeGlobalObject.cpp
 @@ -8,8 +8,8 @@
@@ -1858,7 +1829,7 @@ index caf5a171..9ede5c00 100644
  
  namespace Bake {
  using namespace JSC;
-@@ -44,7 +44,8 @@ bakeModuleLoaderImportModule(JSC::JSGlobalObject* global,
+@@ -36,7 +36,8 @@ bakeModuleLoaderImportModule(JSC::JSGlobalObject* global,
  
          BunString refererBunString = Bun::toString(refererString);
          BunString keyBunString = Bun::toString(keyString);
@@ -1867,8 +1838,8 @@ index caf5a171..9ede5c00 100644
 +        BakeProdResolve(global, &refererBunString, &keyBunString, &result);
          RETURN_IF_EXCEPTION(scope, nullptr);
  
-         return JSC::importModule(global, JSC::Identifier::fromString(vm, result.transferToWTFString()),
-@@ -73,7 +74,8 @@ JSC::Identifier bakeModuleLoaderResolve(JSC::JSGlobalObject* jsGlobal,
+         RELEASE_AND_RETURN(scope, JSC::importModule(global, JSC::Identifier::fromString(vm, result.transferToWTFString()), JSC::Identifier(), WTF::move(parameters), nullptr));
+@@ -64,7 +65,8 @@ JSC::Identifier bakeModuleLoaderResolve(JSC::JSGlobalObject* jsGlobal,
          if (refererString.startsWith("bake:/"_s) || (refererString == "."_s && keyString.startsWith("bake:/"_s))) {
              BunString refererBunString = Bun::toString(refererString);
              BunString keyBunString = Bun::toString(keyString);
@@ -1878,7 +1849,7 @@ index caf5a171..9ede5c00 100644
              RETURN_IF_EXCEPTION(scope, {});
  
              return JSC::Identifier::fromString(vm, result.transferToWTFString());
-@@ -88,7 +90,8 @@ JSC::Identifier bakeModuleLoaderResolve(JSC::JSGlobalObject* jsGlobal,
+@@ -79,7 +81,8 @@ JSC::Identifier bakeModuleLoaderResolve(JSC::JSGlobalObject* jsGlobal,
              WTF::String keyWithoutScheme = keyView.substringSharingImpl("bake:"_s.length());
              BunString bakePrefixBunString = { BunStringTag::StaticEncodedSlice, { .encoded = { reinterpret_cast<const unsigned char*>("bake:/"), 6 } } };
              BunString keyBunString = Bun::toString(keyWithoutScheme);
@@ -1888,7 +1859,7 @@ index caf5a171..9ede5c00 100644
              RETURN_IF_EXCEPTION(scope, {});
  
              return JSC::Identifier::fromString(vm, result.transferToWTFString());
-@@ -114,7 +117,7 @@ static JSC::JSPromise* resolvedInternalPromise(JSC::JSGlobalObject* globalObject
+@@ -105,7 +108,7 @@ static JSC::JSPromise* resolvedInternalPromise(JSC::JSGlobalObject* globalObject
      return promise;
  }
  
@@ -1897,7 +1868,7 @@ index caf5a171..9ede5c00 100644
  
  extern "C" bool BakeGlobalObject__isBakeGlobalObject(JSC::JSGlobalObject* global)
  {
-@@ -141,7 +144,8 @@ JSC::JSPromise* bakeModuleLoaderFetch(JSC::JSGlobalObject* globalObject,
+@@ -132,7 +135,8 @@ JSC::JSPromise* bakeModuleLoaderFetch(JSC::JSGlobalObject* globalObject,
      if (moduleKey.startsWith("bake:/"_s)) {
          if (global->m_perThreadData) [[likely]] {
              BunString moduleKeyBunString = Bun::toString(moduleKey);
@@ -1907,7 +1878,7 @@ index caf5a171..9ede5c00 100644
              if (!source.isDead()) {
                  JSC::SourceOrigin origin = JSC::SourceOrigin(WTF::URL(moduleKey));
                  JSC::SourceCode sourceCode = JSC::SourceCode(Bake::SourceProvider::create(
-@@ -168,7 +172,9 @@ JSC::JSPromise* bakeModuleLoaderFetch(JSC::JSGlobalObject* globalObject,
+@@ -159,7 +163,9 @@ JSC::JSPromise* bakeModuleLoaderFetch(JSC::JSGlobalObject* globalObject,
              // it, because `moduleLoaderFetch(...)` may read the path from disk
              // and so we need to give a Windows path to it.
              BunString bakePrefixRemovedBunString = Bun::toString(bakePrefixRemoved);
@@ -1918,7 +1889,7 @@ index caf5a171..9ede5c00 100644
  #endif
              JSString* bakePrefixRemovedString = jsNontrivialString(vm, bakePrefixRemoved);
              JSValue bakePrefixRemovedJsvalue = bakePrefixRemovedString;
-@@ -230,8 +236,13 @@ const JSC::GlobalObjectMethodTable& GlobalObject::globalObjectMethodTable()
+@@ -219,8 +225,13 @@ const JSC::GlobalObjectMethodTable& GlobalObject::globalObjectMethodTable()
          INHERIT_HOOK_METHOD(scriptExecutionStatus),
          INHERIT_HOOK_METHOD(reportViolationForUnsafeEval),
          INHERIT_HOOK_METHOD(defaultLanguage),
@@ -1933,24 +1904,27 @@ index caf5a171..9ede5c00 100644
          INHERIT_HOOK_METHOD(codeForEval),
          INHERIT_HOOK_METHOD(canCompileStrings),
 diff --git a/src/runtime/bake/BakeSourceProvider.cpp b/src/runtime/bake/BakeSourceProvider.cpp
-index 1aeef135..5ba80980 100644
+index fc38e3298cb..b2f2b41b057 100644
 --- a/src/runtime/bake/BakeSourceProvider.cpp
 +++ b/src/runtime/bake/BakeSourceProvider.cpp
-@@ -29,7 +29,12 @@ extern "C" BunString BakeSourceProvider__getSourceSlice(SourceProvider* provider
+@@ -31,10 +31,15 @@ extern "C" BunString BakeSourceProvider__getSourceSlice(SourceProvider* provider
      return Bun::toStringView(provider->source());
  }
  
--extern "C" JSC::EncodedJSValue BakeLoadInitialServerCode(JSC::JSGlobalObject* global, BunString source, bool separateSSRGraph) {
 +extern "C" void BakeSourceProvider__getSourceSlice_out(SourceProvider* provider, BunString* out)
 +{
 +    *out = BakeSourceProvider__getSourceSlice(provider);
 +}
 +
+ // Rust calls the EncodedJSValue functions below through `from_js_host_call`,
+ // so they must only return empty when an exception is pending.
+ 
+-extern "C" JSC::EncodedJSValue BakeLoadInitialServerCode(JSC::JSGlobalObject* global, BunString source, bool separateSSRGraph) {
 +extern "C" JSC::EncodedJSValue BakeLoadInitialServerCode(JSC::JSGlobalObject* global, const BunString* source, bool separateSSRGraph) {
    auto& vm = JSC::getVM(global);
    auto scope = DECLARE_THROW_SCOPE(vm);
  
-@@ -37,7 +42,7 @@ extern "C" JSC::EncodedJSValue BakeLoadInitialServerCode(JSC::JSGlobalObject* gl
+@@ -42,7 +47,7 @@ extern "C" JSC::EncodedJSValue BakeLoadInitialServerCode(JSC::JSGlobalObject* gl
    JSC::SourceOrigin origin = JSC::SourceOrigin(WTF::URL(string));
    JSC::SourceCode sourceCode = JSC::SourceCode(SourceProvider::create(
      global,
@@ -1959,8 +1933,8 @@ index 1aeef135..5ba80980 100644
      origin,
      WTF::move(string),
      WTF::TextPosition(),
-@@ -63,7 +68,7 @@ extern "C" JSC::JSPromise* BakeLoadModuleByKey(GlobalObject* global, JSC::JSStri
-   return JSC::loadAndEvaluateModule(global, key->getString(global), nullptr, nullptr);
+@@ -81,7 +86,7 @@ extern "C" JSC::EncodedJSValue BakeLoadModuleByKey(JSC::JSGlobalObject* global,
+   return JSC::JSValue::encode(promise);
  }
  
 -extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatch(GlobalObject* global, BunString source) {
@@ -1968,7 +1942,7 @@ index 1aeef135..5ba80980 100644
    JSC::VM&vm = global->vm();
    auto scope = DECLARE_THROW_SCOPE(vm);
  
-@@ -71,7 +76,7 @@ extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatch(GlobalObject* global, BunS
+@@ -89,7 +94,7 @@ extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatch(GlobalObject* global, BunS
    JSC::SourceOrigin origin = JSC::SourceOrigin(WTF::URL(string));
    JSC::SourceCode sourceCode = JSC::SourceCode(SourceProvider::create(
      global,
@@ -1977,7 +1951,7 @@ index 1aeef135..5ba80980 100644
      origin,
      WTF::move(string),
      WTF::TextPosition(),
-@@ -85,7 +90,7 @@ extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatch(GlobalObject* global, BunS
+@@ -103,7 +108,7 @@ extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatch(GlobalObject* global, BunS
    return JSC::JSValue::encode(result);
  }
  
@@ -1986,7 +1960,7 @@ index 1aeef135..5ba80980 100644
    JSC::VM&vm = global->vm();
    auto scope = DECLARE_THROW_SCOPE(vm);
  
-@@ -95,7 +100,7 @@ extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatchWithSourceMap(GlobalObject*
+@@ -113,7 +118,7 @@ extern "C" JSC::EncodedJSValue BakeLoadServerHmrPatchWithSourceMap(GlobalObject*
    // Use DevServerSourceProvider with the source map JSON
    auto provider = DevServerSourceProvider::create(
      global,
@@ -1995,57 +1969,8 @@ index 1aeef135..5ba80980 100644
      sourceMapJSONPtr,
      sourceMapJSONLength,
      origin,
-diff --git a/src/runtime/bake/DevServer.rs b/src/runtime/bake/DevServer.rs
-index b3353e38..53c61b8c 100644
---- a/src/runtime/bake/DevServer.rs
-+++ b/src/runtime/bake/DevServer.rs
-@@ -5643,9 +5643,9 @@ mod c {
-         code: BunString,
-     ) -> JsResult<JSValue> {
-         unsafe extern "C" {
--            safe fn BakeLoadServerHmrPatch(global: &JSGlobalObject, code: BunString) -> JSValue;
-+            safe fn BakeLoadServerHmrPatch(global: &JSGlobalObject, code: &BunString) -> JSValue;
-         }
--        jsc::from_js_host_call(global, || BakeLoadServerHmrPatch(global, code))
-+        jsc::from_js_host_call(global, || BakeLoadServerHmrPatch(global, &code))
-     }
- 
-     pub(super) fn bake_load_server_hmr_patch_with_source_map(
-@@ -5662,7 +5662,7 @@ mod c {
-             // caller-side validity + ownership precondition.
-             fn BakeLoadServerHmrPatchWithSourceMap(
-                 global: *const JSGlobalObject,
--                code: BunString,
-+                code: &BunString,
-                 ptr: *const u8,
-                 len: usize,
-             ) -> JSValue;
-@@ -5673,7 +5673,7 @@ mod c {
-         jsc::from_js_host_call(global, || unsafe {
-             BakeLoadServerHmrPatchWithSourceMap(
-                 global,
--                code,
-+                &code,
-                 source_map_json_ptr,
-                 source_map_json_len,
-             )
-@@ -5688,12 +5688,12 @@ mod c {
-         unsafe extern "C" {
-             safe fn BakeLoadInitialServerCode(
-                 global: &JSGlobalObject,
--                code: BunString,
-+                code: &BunString,
-                 separate_ssr_graph: bool,
-             ) -> JSValue;
-         }
-         jsc::from_js_host_call(global, || {
--            BakeLoadInitialServerCode(global, code, separate_ssr_graph)
-+            BakeLoadInitialServerCode(global, &code, separate_ssr_graph)
-         })
-     }
- }
 diff --git a/src/runtime/bake/DevServerSourceProvider.cpp b/src/runtime/bake/DevServerSourceProvider.cpp
-index d5046758..b322e844 100644
+index d5046758103..b322e844e89 100644
 --- a/src/runtime/bake/DevServerSourceProvider.cpp
 +++ b/src/runtime/bake/DevServerSourceProvider.cpp
 @@ -11,6 +11,11 @@ extern "C" BunString DevServerSourceProvider__getSourceSlice(Bake::DevServerSour
@@ -2060,11 +1985,59 @@ index d5046758..b322e844 100644
  extern "C" MiCString DevServerSourceProvider__getSourceMapJSON(Bake::DevServerSourceProvider* provider)
  {
      return provider->sourceMapJSON();
-diff --git a/src/runtime/bake/production.rs b/src/runtime/bake/production.rs
-index 9fe7bf62..5f9b0612 100644
---- a/src/runtime/bake/production.rs
-+++ b/src/runtime/bake/production.rs
-@@ -1299,10 +1299,11 @@ unsafe extern "C" {
+diff --git a/src/runtime/bake/dev_server/server_hmr_ffi.rs b/src/runtime/bake/dev_server/server_hmr_ffi.rs
+index 8f01cfe267c..1e00f5e9679 100644
+--- a/src/runtime/bake/dev_server/server_hmr_ffi.rs
++++ b/src/runtime/bake/dev_server/server_hmr_ffi.rs
+@@ -7,9 +7,9 @@ pub(super) fn bake_load_server_hmr_patch(
+     code: BunString,
+ ) -> JsResult<JSValue> {
+     unsafe extern "C" {
+-        safe fn BakeLoadServerHmrPatch(global: &JSGlobalObject, code: BunString) -> JSValue;
++        safe fn BakeLoadServerHmrPatch(global: &JSGlobalObject, code: &BunString) -> JSValue;
+     }
+-    jsc::from_js_host_call(global, || BakeLoadServerHmrPatch(global, code))
++    jsc::from_js_host_call(global, || BakeLoadServerHmrPatch(global, &code))
+ }
+ 
+ pub(super) fn bake_load_server_hmr_patch_with_source_map(
+@@ -26,7 +26,7 @@ pub(super) fn bake_load_server_hmr_patch_with_source_map(
+         // caller-side validity + ownership precondition.
+         fn BakeLoadServerHmrPatchWithSourceMap(
+             global: *const JSGlobalObject,
+-            code: BunString,
++            code: &BunString,
+             ptr: *const u8,
+             len: usize,
+         ) -> JSValue;
+@@ -35,7 +35,7 @@ pub(super) fn bake_load_server_hmr_patch_with_source_map(
+     // the sole caller's `ManuallyDrop<Vec<u8>>` (valid for `len`, ownership
+     // ceded to C++) — discharges the ptr+len precondition above.
+     jsc::from_js_host_call(global, || unsafe {
+-        BakeLoadServerHmrPatchWithSourceMap(global, code, source_map_json_ptr, source_map_json_len)
++        BakeLoadServerHmrPatchWithSourceMap(global, &code, source_map_json_ptr, source_map_json_len)
+     })
+ }
+ 
+@@ -47,11 +47,11 @@ pub(super) fn bake_load_initial_server_code(
+     unsafe extern "C" {
+         safe fn BakeLoadInitialServerCode(
+             global: &JSGlobalObject,
+-            code: BunString,
++            code: &BunString,
+             separate_ssr_graph: bool,
+         ) -> JSValue;
+     }
+     jsc::from_js_host_call(global, || {
+-        BakeLoadInitialServerCode(global, code, separate_ssr_graph)
++        BakeLoadInitialServerCode(global, &code, separate_ssr_graph)
+     })
+ }
+diff --git a/src/runtime/bake/production/ffi.rs b/src/runtime/bake/production/ffi.rs
+index 3916bbc6d85..55917d380ef 100644
+--- a/src/runtime/bake/production/ffi.rs
++++ b/src/runtime/bake/production/ffi.rs
+@@ -113,10 +113,11 @@ unsafe extern "C" {
  }
  
  #[unsafe(no_mangle)]
@@ -2077,7 +2050,7 @@ index 9fe7bf62..5f9b0612 100644
          panic!("This code should not be called on POSIX systems.");
      }
      #[cfg(not(unix))]
-@@ -1311,7 +1312,7 @@ extern "C" fn BakeToWindowsPath(input: &BunString) -> BunString {
+@@ -125,7 +126,7 @@ extern "C" fn BakeToWindowsPath(input: &BunString) -> BunString {
          let input_slice = input_utf8.slice();
          let mut output = bun_paths::w_path_buffer_pool::get();
          let output_slice = strings::to_w_path_normalize_auto_extend(&mut output[..], input_slice);
@@ -2086,7 +2059,7 @@ index 9fe7bf62..5f9b0612 100644
      }
  }
  
-@@ -1320,7 +1321,8 @@ extern "C" fn BakeProdResolve(
+@@ -134,7 +135,8 @@ extern "C" fn BakeProdResolve(
      global: &JSGlobalObject,
      a_str: &BunString,
      specifier_str: &BunString,
@@ -2096,7 +2069,7 @@ index 9fe7bf62..5f9b0612 100644
      let specifier = specifier_str.to_utf8();
  
      if let Some(alias) = bun_resolve_builtins::Alias::get(
-@@ -1328,7 +1330,8 @@ extern "C" fn BakeProdResolve(
+@@ -142,7 +144,8 @@ extern "C" fn BakeProdResolve(
          bun_ast::Target::Bun,
          bun_resolve_builtins::Cfg::default(),
      ) {
@@ -2106,7 +2079,7 @@ index 9fe7bf62..5f9b0612 100644
      }
  
      let referrer = a_str.to_utf8();
-@@ -1339,7 +1342,8 @@ extern "C" fn BakeProdResolve(
+@@ -153,7 +156,8 @@ extern "C" fn BakeProdResolve(
              bun_core::fmt::quote(specifier.slice()),
              bun_core::fmt::quote(referrer.slice()),
          ));
@@ -2116,7 +2089,7 @@ index 9fe7bf62..5f9b0612 100644
      }
  
      debug_assert!(strings::has_prefix(referrer.slice(), b"bake:"));
-@@ -1348,14 +1352,14 @@ extern "C" fn BakeProdResolve(
+@@ -162,19 +166,19 @@ extern "C" fn BakeProdResolve(
      let after_scheme = &referrer.slice()[5..];
      let dir = bun_paths::Dirname::dirname(after_scheme).unwrap_or(after_scheme);
  
@@ -2132,9 +2105,6 @@ index 9fe7bf62..5f9b0612 100644
 +    ));
  }
  
- /// After a production bundle is generated, prerendering needs to be able to
-@@ -1590,7 +1594,7 @@ impl Drop for PerThread {
- 
  /// Given a key, returns the source code to load.
  #[unsafe(no_mangle)]
 -extern "C" fn BakeProdLoad(pt: *mut PerThread, key: &BunString) -> BunString {
@@ -2142,7 +2112,7 @@ index 9fe7bf62..5f9b0612 100644
      // SAFETY: `pt` is the non-null pointer previously attached via
      // BakeGlobalObject__attachPerThreadData; C++ only calls this while attached.
      let pt = unsafe { &*pt };
-@@ -1600,11 +1604,12 @@ extern "C" fn BakeProdLoad(pt: *mut PerThread, key: &BunString) -> BunString {
+@@ -184,9 +188,10 @@ extern "C" fn BakeProdLoad(pt: *mut PerThread, key: &BunString) -> BunString {
          log!("  found in module_map: {}\n", BStr::new(utf8.slice()));
          // Zero-copy: alias the chunk bytes; `pt.bundled_outputs` owns them for
          // the lifetime of the attached `PerThread` (see `Value::to_bun_string_ref`).
@@ -2155,13 +2125,11 @@ index 9fe7bf62..5f9b0612 100644
 -    BunString::DEAD
 +    *out = BunString::DEAD;
  }
- 
- /// Packed: type (u8) | no_client (bool, 1 bit) | unused (u23)
 diff --git a/src/runtime/ffi/FFIObject.rs b/src/runtime/ffi/FFIObject.rs
-index 510d8ae8..92eec2e4 100644
+index d2874ad74fd..3719f649380 100644
 --- a/src/runtime/ffi/FFIObject.rs
 +++ b/src/runtime/ffi/FFIObject.rs
-@@ -565,13 +565,19 @@ fn get_ptr_slice(
+@@ -576,13 +576,19 @@ fn get_ptr_slice(
                  )));
              }
  
@@ -2184,10 +2152,10 @@ index 510d8ae8..92eec2e4 100644
          }
      }
 diff --git a/src/runtime/ffi/ffi_body.rs b/src/runtime/ffi/ffi_body.rs
-index f6fbb13d..eecc558d 100644
+index 6a3372a1096..bc90c1eb44b 100644
 --- a/src/runtime/ffi/ffi_body.rs
 +++ b/src/runtime/ffi/ffi_body.rs
-@@ -586,6 +586,29 @@ impl CompileC {
+@@ -592,6 +592,52 @@ impl CompileC {
                          .set(bun_core::ZBox::from_vec_with_nul(b"/usr/lib64".to_vec()));
                  }
              }
@@ -2214,10 +2182,33 @@ index f6fbb13d..eecc558d 100644
 +                        .set(bun_core::ZBox::from_vec_with_nul(b"/usr/lib64".to_vec()));
 +                }
 +            }
++            #[cfg(target_arch = "loongarch64")]
++            {
++                if dir_exists(b"/usr/include/loongarch64-linux-gnu") {
++                    let _ =
++                        CACHED_DEFAULT_SYSTEM_INCLUDE_DIR.set(bun_core::ZBox::from_vec_with_nul(
++                            b"/usr/include/loongarch64-linux-gnu".to_vec(),
++                        ));
++                } else if dir_exists(b"/usr/include") {
++                    let _ = CACHED_DEFAULT_SYSTEM_INCLUDE_DIR
++                        .set(bun_core::ZBox::from_vec_with_nul(b"/usr/include".to_vec()));
++                }
++
++                if dir_exists(b"/usr/lib/loongarch64-linux-gnu") {
++                    let _ = CACHED_DEFAULT_SYSTEM_LIBRARY_DIR.set(
++                        bun_core::ZBox::from_vec_with_nul(
++                            b"/usr/lib/loongarch64-linux-gnu".to_vec(),
++                        ),
++                    );
++                } else if dir_exists(b"/usr/lib64") {
++                    let _ = CACHED_DEFAULT_SYSTEM_LIBRARY_DIR
++                        .set(bun_core::ZBox::from_vec_with_nul(b"/usr/lib64".to_vec()));
++                }
++            }
          }
      }
  
-@@ -2469,8 +2492,17 @@ impl CompilerRT {
+@@ -2558,8 +2604,17 @@ impl CompilerRT {
          }
      }
  
@@ -2236,7 +2227,7 @@ index f6fbb13d..eecc558d 100644
          {
              state.define_symbol(zstr!("NEEDS_COMPILER_RT_FUNCTIONS"), zstr!("1"));
              // SAFETY: `libtcc1.c` is embedded with a manual trailing NUL guaranteed
-@@ -2484,6 +2516,7 @@ impl CompilerRT {
+@@ -2573,6 +2628,7 @@ impl CompilerRT {
              }
          }
  
@@ -2244,7 +2235,7 @@ index f6fbb13d..eecc558d 100644
          let offsets = Offsets::get();
          state.define_symbols(&[
              (
-@@ -2520,6 +2553,9 @@ impl CompilerRT {
+@@ -2613,6 +2669,9 @@ impl CompilerRT {
          state
              .add_symbol(zstr!("memcpy"), Self::memcpy as *const c_void)
              .expect("unreachable");
@@ -2255,7 +2246,7 @@ index f6fbb13d..eecc558d 100644
          // declarations live in `crate::napi::napi_body` which is private, and
          // we only need the symbol addresses to hand to TCC. The canonical
 diff --git a/src/runtime/ffi/libtcc1.c b/src/runtime/ffi/libtcc1.c
-index ff8174d1..346ea810 100644
+index ff8174d1157..346ea810a2d 100644
 --- a/src/runtime/ffi/libtcc1.c
 +++ b/src/runtime/ffi/libtcc1.c
 @@ -47,7 +47,11 @@ typedef union
@@ -2447,7 +2438,7 @@ index ff8174d1..346ea810 100644
  /* TinyCC lib/va_list.c (x86_64 SysV only): __va_arg is no longer inlined and
     Bun supplies libtcc1 from this file. No extern abort(): Bun never injects
 diff --git a/src/runtime/server/server_body.rs b/src/runtime/server/server_body.rs
-index 102a1c6c..6fc3f291 100644
+index 81a6905cdff..9bdb8f693d1 100644
 --- a/src/runtime/server/server_body.rs
 +++ b/src/runtime/server/server_body.rs
 @@ -516,6 +516,7 @@ pub(crate) mod BunInfo {
@@ -2459,7 +2450,7 @@ index 102a1c6c..6fc3f291 100644
      }
  
 diff --git a/src/runtime/webcore/wasm_streaming.rs b/src/runtime/webcore/wasm_streaming.rs
-index af9c99f0..daa1d057 100644
+index af9c99f0c32..daa1d057ab5 100644
 --- a/src/runtime/webcore/wasm_streaming.rs
 +++ b/src/runtime/webcore/wasm_streaming.rs
 @@ -1,3 +1,4 @@
@@ -2468,7 +2459,7 @@ index af9c99f0..daa1d057 100644
  //! than in `bun_jsc::JSGlobalObject` because the body inspects `Response`/`Body`/
  //! `Blob`/`ReadableStream`, which are `bun_runtime` types (forward-dep of
 diff --git a/src/simdutf_sys/bun-simdutf.cpp b/src/simdutf_sys/bun-simdutf.cpp
-index 6afd6862..27c91c29 100644
+index 6afd6862ddc..27c91c29b2b 100644
 --- a/src/simdutf_sys/bun-simdutf.cpp
 +++ b/src/simdutf_sys/bun-simdutf.cpp
 @@ -1,3 +1,7 @@
@@ -2480,10 +2471,10 @@ index 6afd6862..27c91c29 100644
  
  typedef struct SIMDUTFResult {
 diff --git a/src/windows_sys/externs.rs b/src/windows_sys/externs.rs
-index b84cbfd3..5fd55fd7 100644
+index 99007130001..7296968dbe4 100644
 --- a/src/windows_sys/externs.rs
 +++ b/src/windows_sys/externs.rs
-@@ -1664,6 +1664,7 @@ const _: () = assert!(core::mem::offset_of!(TEB, ProcessEnvironmentBlock) == 0x6
+@@ -1677,6 +1677,7 @@ const _: () = assert!(core::mem::offset_of!(TEB, ProcessEnvironmentBlock) == 0x6
  /// ABI for every thread, so there is no caller-side obligation. The deref
  /// obligation lives with the caller of the returned `*mut TEB`.
  #[inline(always)]
@@ -2491,7 +2482,7 @@ index b84cbfd3..5fd55fd7 100644
  pub fn teb() -> *mut TEB {
      #[cfg(target_arch = "x86_64")]
      // SAFETY: on Windows x64 `gs:[0x30]` is the OS-maintained TEB self-
-@@ -1690,6 +1691,7 @@ pub fn teb() -> *mut TEB {
+@@ -1703,6 +1704,7 @@ pub fn teb() -> *mut TEB {
  /// `BeingDebugged`, …). Materializing a `&'static` to it would be UB under
  /// Rust's aliasing rules. Callers must read fields through raw-pointer deref.
  #[inline(always)]

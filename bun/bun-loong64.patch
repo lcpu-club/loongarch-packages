@@ -1,8 +1,8 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index edb837e0..5bda99a6 100644
+index 985da8472b4..d35ea2dcec7 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -189,7 +189,7 @@ warnings = { level = "deny", priority = -1 }
+@@ -208,7 +208,7 @@ warnings = { level = "deny", priority = -1 }
  # (`--cfg=...` + `--check-cfg=cfg(...)`) by scripts/build/rust.ts; register
  # them here so a plain `cargo build` / `cargo check` (without those flags)
  # doesn't warn.
@@ -13,7 +13,7 @@ index edb837e0..5bda99a6 100644
  # there is no linker flag to suppress it. The lint already exempts itself
 diff --git a/patches/boringssl/loongarch64-target.patch b/patches/boringssl/loongarch64-target.patch
 new file mode 100644
-index 00000000..89a457b2
+index 00000000000..89a457b2bd1
 --- /dev/null
 +++ b/patches/boringssl/loongarch64-target.patch
 @@ -0,0 +1,12 @@
@@ -31,7 +31,7 @@ index 00000000..89a457b2
 + #elif defined(__pnacl__)
 diff --git a/patches/brotli/loongarch64-model.patch b/patches/brotli/loongarch64-model.patch
 new file mode 100644
-index 00000000..ad2c3cf5
+index 00000000000..ad2c3cf50b7
 --- /dev/null
 +++ b/patches/brotli/loongarch64-model.patch
 @@ -0,0 +1,33 @@
@@ -70,7 +70,7 @@ index 00000000..ad2c3cf5
 + #define BROTLI_COLD /* cold */
 diff --git a/patches/mimalloc/loongarch64.patch b/patches/mimalloc/loongarch64.patch
 new file mode 100644
-index 00000000..0f8404fa
+index 00000000000..0f8404fa607
 --- /dev/null
 +++ b/patches/mimalloc/loongarch64.patch
 @@ -0,0 +1,21 @@
@@ -96,7 +96,7 @@ index 00000000..0f8404fa
 + #endif
 + 
 diff --git a/scripts/build/bun.ts b/scripts/build/bun.ts
-index 94b2d70c..9a5f6814 100644
+index e55cc310e4a..cd71ab46522 100644
 --- a/scripts/build/bun.ts
 +++ b/scripts/build/bun.ts
 @@ -56,6 +56,9 @@ function systemLibs(cfg: Config): string[] {
@@ -128,7 +128,7 @@ index 94b2d70c..9a5f6814 100644
        libs.push("-licudata", "-licui18n", "-licuuc");
      }
    }
-@@ -713,7 +722,7 @@ function emitSmokeTest(n: Ninja, cfg: Config, exe: string, exeName: string, stri
+@@ -712,7 +721,7 @@ function emitSmokeTest(n: Ninja, cfg: Config, exe: string, exeName: string, stri
    const q = (p: string) => quote(p, cfg.windows);
    let testCmd: string;
    if (cfg.linux && cfg.asan) {
@@ -138,10 +138,10 @@ index 94b2d70c..9a5f6814 100644
      // failure of the first form.
      testCmd = `sh -c '( setarch ${arch} -R ${q(exe)} --revision || ${q(exe)} --revision )'`;
 diff --git a/scripts/build/codegen.ts b/scripts/build/codegen.ts
-index 24881088..a4b485d8 100644
+index 40556b18596..b2d50eb708e 100644
 --- a/scripts/build/codegen.ts
 +++ b/scripts/build/codegen.ts
-@@ -96,7 +96,7 @@ function codegenTarget(cfg: CodegenFields): { platform: string; arch: string } {
+@@ -91,7 +91,7 @@ function codegenTarget(cfg: CodegenFields): { platform: string; arch: string } {
            : cfg.os === "freebsd"
              ? "freebsd"
              : "linux";
@@ -150,7 +150,7 @@ index 24881088..a4b485d8 100644
    return { platform, arch };
  }
  
-@@ -160,10 +160,12 @@ export function registerCodegenRules(n: Ninja, cfg: CodegenFields): void {
+@@ -155,10 +155,12 @@ export function registerCodegenRules(n: Ninja, cfg: CodegenFields): void {
    // CMake only tracked package.json as input; we add bun.lock so lockfile
    // version bumps actually reinstall.
    const touch = hostWin ? "type nul >" : "touch";
@@ -166,7 +166,7 @@ index 24881088..a4b485d8 100644
      restat: true,
      // bun install can be memory-hungry and grabs a lockfile; serialize.
 diff --git a/scripts/build/config.ts b/scripts/build/config.ts
-index a4dfed09..b17f9a4b 100644
+index e32ce3113ab..e3cb8c96815 100644
 --- a/scripts/build/config.ts
 +++ b/scripts/build/config.ts
 @@ -19,7 +19,7 @@ import { clangTargetArch, toolchainOverride } from "./tools.ts";
@@ -178,7 +178,7 @@ index a4dfed09..b17f9a4b 100644
  export type Abi = "gnu" | "musl" | "android";
  export type BuildType = "Debug" | "Release" | "RelWithDebInfo" | "MinSizeRel";
  /** `full` builds bun. `codegen` runs the code generators and nothing else; it resolves a {@link CodegenConfig}, not a {@link Config}. */
-@@ -80,6 +80,7 @@ export interface Config {
+@@ -88,6 +88,7 @@ export interface Config {
    unix: boolean;
    x64: boolean;
    arm64: boolean;
@@ -186,7 +186,7 @@ index a4dfed09..b17f9a4b 100644
  
    /**
     * What's running the build. Differs from os/arch/windows (target) in a
-@@ -532,9 +533,13 @@ export function detectHost(): Host {
+@@ -543,9 +544,13 @@ export function detectHost(): Host {
        ? "x64"
        : a === "arm64"
          ? "aarch64"
@@ -203,7 +203,7 @@ index a4dfed09..b17f9a4b 100644
  
    return { os, arch, exeSuffix: os === "windows" ? ".exe" : "" };
  }
-@@ -585,8 +590,9 @@ export function detectLinuxGlibcSysroot(arch: Arch): string | undefined {
+@@ -596,8 +601,9 @@ export function detectLinuxGlibcSysroot(arch: Arch): string | undefined {
    const looksValid = (p: string) => existsSync(join(p, "usr", "include", "c++", "13"));
    const env = process.env.LINUX_GLIBC_SYSROOT;
    if (env && looksValid(env)) return env;
@@ -214,7 +214,7 @@ index a4dfed09..b17f9a4b 100644
  }
  
  /**
-@@ -598,8 +604,9 @@ export function detectLinuxMuslSysroot(arch: Arch): string | undefined {
+@@ -609,8 +615,9 @@ export function detectLinuxMuslSysroot(arch: Arch): string | undefined {
    const looksValid = (p: string) => existsSync(join(p, "usr", "lib", "libc.so"));
    const env = process.env.LINUX_MUSL_SYSROOT;
    if (env && looksValid(env)) return env;
@@ -225,7 +225,7 @@ index a4dfed09..b17f9a4b 100644
  }
  
  /**
-@@ -964,6 +971,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
+@@ -980,6 +987,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
    const unix = linux || darwin || freebsd;
    const x64 = arch === "x64";
    const arm64 = arch === "aarch64";
@@ -233,7 +233,7 @@ index a4dfed09..b17f9a4b 100644
    // Windows target on a non-Windows host (clang-cl + lld-link + xwin
    // sysroot). See the cross block further down.
  
-@@ -1041,7 +1049,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
+@@ -1061,7 +1069,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
    const staticLibatomic = partial.staticLibatomic ?? true;
  
    // TinyCC: off on Android (no upstream bionic support; FFI cc() falls back
@@ -242,7 +242,7 @@ index a4dfed09..b17f9a4b 100644
    const tinycc = partial.tinycc ?? !(abi === "android" || freebsd);
  
    const valgrind = partial.valgrind ?? false;
-@@ -1101,6 +1109,13 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
+@@ -1127,6 +1135,13 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
      linkNdkRuntimesIntoClang(toolchain.cc, androidNdk, host, crossTarget);
    }
  
@@ -256,7 +256,7 @@ index a4dfed09..b17f9a4b 100644
    // ─── Cross-compilation (FreeBSD) ───
    // Same pattern as Android: host clang + --target/--sysroot. The sysroot
    // is an extracted base.txz (libc, libc++, headers, crt files). When
-@@ -1136,7 +1151,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
+@@ -1162,7 +1177,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
    // and the libstdc++ ABI matches the WebKit prebuilt. musl uses an
    // alpine-derived sysroot. Local dev without a sysroot builds native.
    if (linux && abi !== "android" && crossTarget === undefined) {
@@ -265,7 +265,7 @@ index a4dfed09..b17f9a4b 100644
      const hostAbi = host.os === "linux" ? detectLinuxAbi() : undefined;
      const isCross = arch !== host.arch || abi !== hostAbi;
      if (abi === "musl") {
-@@ -1276,6 +1291,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
+@@ -1301,6 +1316,7 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
      unix,
      x64,
      arm64,
@@ -273,8 +273,8 @@ index a4dfed09..b17f9a4b 100644
      host,
      canRunOnHost: os === host.os && arch === host.arch && (!linux || abi === (detectLinuxAbi() ?? abi)),
      exeSuffix,
-@@ -1302,7 +1318,8 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
-     fuzzilli,
+@@ -1328,7 +1344,8 @@ export function resolveConfig(partial: PartialConfig, toolchain: Toolchain): Con
+     hardened,
      socketFaultInjection,
      codeGenerationFromStrings: partial.codeGenerationFromStrings ?? true,
 -    webAssembly: partial.webAssembly ?? true,
@@ -284,7 +284,7 @@ index a4dfed09..b17f9a4b 100644
      archiveDeps: partial.archiveDeps ?? false,
      timeTrace: partial.timeTrace ?? false,
 diff --git a/scripts/build/configure.ts b/scripts/build/configure.ts
-index c1e51e93..bcdf4cdd 100644
+index c1e51e93b94..bcdf4cdd787 100644
 --- a/scripts/build/configure.ts
 +++ b/scripts/build/configure.ts
 @@ -65,7 +65,10 @@ export function resolveJsToolchain(packageManager: PackageManager = "bun"): JsTo
@@ -300,7 +300,7 @@ index c1e51e93..bcdf4cdd 100644
    const bun = findBun(host.os);
    const npm = packageManager === "npm" ? findNpm() : undefined;
 diff --git a/scripts/build/deps/boringssl.ts b/scripts/build/deps/boringssl.ts
-index 9db3b212..625324af 100644
+index 734ac067bdb..623598e22f2 100644
 --- a/scripts/build/deps/boringssl.ts
 +++ b/scripts/build/deps/boringssl.ts
 @@ -35,6 +35,7 @@ export const boringssl: Dependency = {
@@ -312,7 +312,7 @@ index 9db3b212..625324af 100644
    build: cfg => {
      // win-x64 uses NASM-syntax .asm; everything else (including win-aarch64)
 diff --git a/scripts/build/deps/brotli.ts b/scripts/build/deps/brotli.ts
-index 41f4e08d..b76e6df8 100644
+index 633a3ec0973..5bf42aff42a 100644
 --- a/scripts/build/deps/brotli.ts
 +++ b/scripts/build/deps/brotli.ts
 @@ -36,6 +36,8 @@ export const brotli: Dependency = {
@@ -325,7 +325,7 @@ index 41f4e08d..b76e6df8 100644
      const spec: DirectBuild = {
        kind: "direct",
 diff --git a/scripts/build/deps/highway.ts b/scripts/build/deps/highway.ts
-index f10550a0..5bfb2b0e 100644
+index 54c3c00f71d..980a13a843f 100644
 --- a/scripts/build/deps/highway.ts
 +++ b/scripts/build/deps/highway.ts
 @@ -10,6 +10,7 @@
@@ -374,7 +374,7 @@ index f10550a0..5bfb2b0e 100644
    }),
  };
 diff --git a/scripts/build/deps/libjpeg-turbo.ts b/scripts/build/deps/libjpeg-turbo.ts
-index 4ed39965..56ea9875 100644
+index 4ed399657ca..56ea9875d6b 100644
 --- a/scripts/build/deps/libjpeg-turbo.ts
 +++ b/scripts/build/deps/libjpeg-turbo.ts
 @@ -102,7 +102,10 @@ export const libjpegTurbo: Dependency = {
@@ -390,20 +390,20 @@ index 4ed39965..56ea9875 100644
      const hostWin = cfg.host.os === "windows";
      return {
 diff --git a/scripts/build/deps/mimalloc.ts b/scripts/build/deps/mimalloc.ts
-index f162fdf9..1f6c8b94 100644
+index e4415d45847..5498b50c2f9 100644
 --- a/scripts/build/deps/mimalloc.ts
 +++ b/scripts/build/deps/mimalloc.ts
-@@ -24,6 +24,8 @@ export const mimalloc: Dependency = {
+@@ -24,7 +24,7 @@ export const mimalloc: Dependency = {
      commit: MIMALLOC_COMMIT,
    }),
  
-+  patches: ["patches/mimalloc/loongarch64.patch"],
-+
+-  patches: ["patches/mimalloc/new-oom-hook.patch"],
++  patches: ["patches/mimalloc/new-oom-hook.patch", "patches/mimalloc/loongarch64.patch"],
+ 
    build: cfg => {
      // ─── Override behavior (global malloc replacement) ───
-     //   ASAN:    OFF — ASAN interceptors must see the real malloc.
 diff --git a/scripts/build/deps/tinycc.ts b/scripts/build/deps/tinycc.ts
-index d04b44d2..33bd14f6 100644
+index d04b44d2e99..33bd14f6725 100644
 --- a/scripts/build/deps/tinycc.ts
 +++ b/scripts/build/deps/tinycc.ts
 @@ -12,7 +12,9 @@
@@ -445,10 +445,10 @@ index d04b44d2..33bd14f6 100644
      const spec: DirectBuild = {
        kind: "direct",
 diff --git a/scripts/build/deps/webkit.ts b/scripts/build/deps/webkit.ts
-index 0e90a21f..8e5432ac 100644
+index 4e2fd93dbf4..b3ae44fb1bf 100644
 --- a/scripts/build/deps/webkit.ts
 +++ b/scripts/build/deps/webkit.ts
-@@ -67,7 +67,7 @@ function prebuiltSuffix(cfg: Config): string {
+@@ -76,7 +76,7 @@ function prebuiltSuffix(cfg: Config): string {
  
  function prebuiltUrl(cfg: Config): string {
    const os = cfg.windows ? "windows" : cfg.darwin ? "macos" : cfg.freebsd ? "freebsd" : "linux";
@@ -457,7 +457,7 @@ index 0e90a21f..8e5432ac 100644
    const name = `bun-webkit-${os}-${arch}${prebuiltSuffix(cfg)}`;
    const version = cfg.webkitVersion;
    const tag = version.startsWith("autobuild-") ? version : `autobuild-${version}`;
-@@ -98,7 +98,7 @@ function prebuiltDestDir(cfg: Config): string {
+@@ -107,7 +107,7 @@ function prebuiltDestDir(cfg: Config): string {
            : cfg.abi === "android"
              ? "-android"
              : "";
@@ -466,7 +466,7 @@ index 0e90a21f..8e5432ac 100644
    return resolve(cfg.cacheDir, `webkit-${version16}${osKey}${archKey}${prebuiltSuffix(cfg)}`);
  }
  
-@@ -328,6 +328,22 @@ export const webkit: Dependency = {
+@@ -338,6 +338,22 @@ export const webkit: Dependency = {
        ENABLE_STATIC_JSC: "ON",
        USE_THIN_ARCHIVES: "OFF",
        ENABLE_FTL_JIT: "ON",
@@ -490,10 +490,10 @@ index 0e90a21f..8e5432ac 100644
        USE_BUN_JSC_ADDITIONS: "ON",
        USE_BUN_EVENT_LOOP: "ON",
 diff --git a/scripts/build/deps/zlib.ts b/scripts/build/deps/zlib.ts
-index 2ee3470f..4cef38d0 100644
+index a4cd33348c9..9ee20c2c3c1 100644
 --- a/scripts/build/deps/zlib.ts
 +++ b/scripts/build/deps/zlib.ts
-@@ -203,6 +203,11 @@ export const zlib: Dependency = {
+@@ -205,6 +205,11 @@ export const zlib: Dependency = {
        }
        sources.push(...GENERIC.map(s => `arch/generic/${s}.c`));
        sources.push("arch/arm/arm_features.c");
@@ -506,7 +506,7 @@ index 2ee3470f..4cef38d0 100644
        throw new Error(`zlib: no SIMD kernel table for arch ${cfg.arch}`);
      }
 diff --git a/scripts/build/flags.ts b/scripts/build/flags.ts
-index 64dcf877..4bf141e6 100644
+index 5b322de84f5..f04ba5a707e 100644
 --- a/scripts/build/flags.ts
 +++ b/scripts/build/flags.ts
 @@ -70,6 +70,16 @@ export const cpuTargetFlags: Flag[] = [
@@ -526,7 +526,7 @@ index 64dcf877..4bf141e6 100644
    {
      flag: "-march=nehalem",
      when: c => c.x64,
-@@ -1262,12 +1272,6 @@ export const linkerFlags: Flag[] = [
+@@ -1279,12 +1289,6 @@ export const linkerFlags: Flag[] = [
        "pthread_rwlock_unlock",
        "pthread_rwlock_wrlock",
        "pthread_setspecific",
@@ -539,7 +539,7 @@ index 64dcf877..4bf141e6 100644
        // syscall wrappers (2.27/2.28)
        "copy_file_range",
        "memfd_create",
-@@ -1277,7 +1281,19 @@ export const linkerFlags: Flag[] = [
+@@ -1294,7 +1298,19 @@ export const linkerFlags: Flag[] = [
        "posix_spawn_file_actions_addchdir_np",
      ].map(s => `-Wl,--wrap=${s}`),
      when: c => c.linux && c.abi === "gnu",
@@ -560,7 +560,7 @@ index 64dcf877..4bf141e6 100644
    },
    {
      // c-bindings.cpp: __wrap_execve records that an exec of this process is in
-@@ -1328,6 +1344,11 @@ export const linkerFlags: Flag[] = [
+@@ -1345,6 +1361,11 @@ export const linkerFlags: Flag[] = [
      when: c => c.linux && !(c.abi === "gnu" && c.release),
      desc: "Keep eh_frame header (debug/musl/android; needed for DWARF backtraces)",
    },
@@ -572,7 +572,7 @@ index 64dcf877..4bf141e6 100644
    {
      flag: c => `--ld-path=${c.ld}`,
      when: c => c.linux,
-@@ -1371,8 +1392,8 @@ export const linkerFlags: Flag[] = [
+@@ -1388,8 +1409,8 @@ export const linkerFlags: Flag[] = [
    },
    {
      flag: "-Wl,--gc-sections",
@@ -583,7 +583,7 @@ index 64dcf877..4bf141e6 100644
    },
    {
      // Always icf=safe in release. The stripped `bun` shares its build-id
-@@ -1380,12 +1401,12 @@ export const linkerFlags: Flag[] = [
+@@ -1397,12 +1418,12 @@ export const linkerFlags: Flag[] = [
      // symbolication" would also bloat the shipped binary's .text — and
      // `perf` symbolicates folded functions fine via the linker-map anyway.
      flag: c => `-Wl,--icf=${icfMode(c)}`,
@@ -599,7 +599,7 @@ index 64dcf877..4bf141e6 100644
    },
    {
 diff --git a/scripts/build/rust.ts b/scripts/build/rust.ts
-index 71cba714..8d6c2023 100644
+index a18d3bae54f..02c4a7a315f 100644
 --- a/scripts/build/rust.ts
 +++ b/scripts/build/rust.ts
 @@ -49,7 +49,8 @@ import { buildRustGraph, linkedRlibs } from "./rust/units.ts";
@@ -650,7 +650,7 @@ index 71cba714..8d6c2023 100644
        rustflags.push(`-Ctarget-cpu=${value}`);
      } else {
        const [level, ...extensions] = value.split("+");
-@@ -366,6 +374,7 @@ export function cargoBuildInvocation(cfg: Config): CargoInvocation {
+@@ -369,6 +377,7 @@ export function cargoBuildInvocation(cfg: Config): CargoInvocation {
    // issue 30205), turning benign at-exit state into reported leaks.
    if (!cfg.asan) rustflags.push("-Zshare-generics=y");
    rustflags.push(...rustCpuTargetFlags(cfg));
@@ -659,7 +659,7 @@ index 71cba714..8d6c2023 100644
    // the C++ `ASAN_ENABLED` macro so Global::exit() picks the same libc exit
    // path (`exit` vs `quick_exit`) that c-bindings.cpp registered Bun__onExit on.
 diff --git a/scripts/build/source.ts b/scripts/build/source.ts
-index ee3163e9..c765d467 100644
+index ee3163e9f42..c765d4670a9 100644
 --- a/scripts/build/source.ts
 +++ b/scripts/build/source.ts
 @@ -1181,6 +1181,10 @@ function emitNestedCmake(

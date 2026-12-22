@@ -1,5 +1,5 @@
 diff --git a/PKGBUILD b/PKGBUILD
-index 7b9becd..52fc83e 100644
+index 17d389e..0e8fbde 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
 @@ -55,6 +55,12 @@ prepare() {
@@ -61,6 +61,6 @@ index 7b9becd..52fc83e 100644
 +  "$pkgname-loong64-src.patch"
 +  "$pkgname-loong64-webkit.patch"
 +)
-+b2sums_loong64=('d9b2431ee519c9a58000207917f1407cc701817670bf98aea9e6c54302390bb275478542c0a4bdecc7a17ba4d346280e7f1c73e872535261fee2af0db7ea73c6'
-+                '4dc9767b9575e385952f676f59f5a59b2681c7e401376522f3250d70be96ae82bef3525fe56f1f1b7c27e779f2df7c5f17865c73d70209ea4b3c8aba09593429'
++b2sums_loong64=('10344b180f8de2ed942ca10bb087d149bd2f0cd6c58c6e8aff99ea4b204e8c7d5bec599cad15b0875d9cd6bc83ca76d3b49b5a92d1300a41ab214e0683d4824a'
++                'c31e0ad4f35b63e84c00ccca2b184d9ed52f3a55a2467c1ff8820b5402a860b7068ec9b6b44e0925a9414d882195e72e2828d6cde73b390763bcd1f3ab911f2a'
 +                'fe9df68a0e761a2bdec98ddd11da83b0d787bde84bc0ed5ca671920836561b340e8ff387c50010969e822f4746e7aa0bbc1949b25a7d0cf837e37eb2c80fc498')
