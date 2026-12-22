@@ -1,6 +1,18 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index 1361420..bbdea5a 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -54,12 +54,12 @@ build() {
+@@ -46,6 +46,9 @@ prepare() {
+   # support openssl 4
+   cargo update -p openssl-sys --precise 0.9.117
+   cargo update -p openssl --precise 0.10.81
++  # cc 1.4.1 passes -mno-omit-leaf-frame-pointer unconditionally, which
++  # loongarch64 GCC rejects (aws-lc-sys memcmp check); fixed upstream
++  cargo update -p cc
+   cargo fetch --locked
+ }
+ 
+@@ -57,12 +60,12 @@ build() {
    export CARGO_PROFILE_RELEASE_LTO=true CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
    # Dynamically link system libraries
    export ZSTD_SYS_USE_PKG_CONFIG=1
