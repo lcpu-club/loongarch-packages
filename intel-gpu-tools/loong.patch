@@ -1,0 +1,13 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index c47bfcc..c092a5d 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -38,7 +38,7 @@ build() {
+ 
+ check() {
+   cd build
+-  ninja test
++  meson test --timeout-multiplier=10
+ }
+ 
+ package() {
