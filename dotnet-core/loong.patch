@@ -1,47 +1,55 @@
 diff --git a/PKGBUILD b/PKGBUILD
-index 75fa765..16f7000 100644
+index 518783d..3271143 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -52,14 +52,29 @@ prepare() {
+@@ -53,6 +53,7 @@ prepare() {
    # fix bootstrap
    git remote set-url origin https://github.com/dotnet/dotnet.git
  
--  local _bootstrapver=$(xmllint --xpath "//*[local-name()='PrivateSourceBuiltSdkVersion']/text()" eng/Versions.props)
--  local _previousver=$(pacman -Q dotnet-source-built-artifacts | sed -r 's/.*([0-9]+\.[0-9]+)\.[0-9]+\.sdk([0-9]+)-.*/\1.\2/')
--
--  if [[ $_bootstrapver == $_previousver ]]; then
--    cp -r /usr/share/dotnet .dotnet
--    ln -sf /usr/share/dotnet/source-built-artifacts/Private.SourceBuilt.Artifacts.*.tar.gz prereqs/packages/archive/
--  fi
--  ./prep-source-build.sh
-+  # LoongArch64: disable NativeAOT for components to work around ILCompiler
-+  # NullReferenceException during ILCompiler_publish.
-+  # See: https://github.com/dotnet/runtime/issues/122845
-+  patch -p1 -i ../0004-disable-nativeaot-for-components-loongarch64.patch
++  : <<'LOONG64_UPSTREAM_BOOTSTRAP'
+   local _bootstrapver=$(xmllint --xpath "//*[local-name()='PrivateSourceBuiltSdkVersion']/text()" eng/Versions.props)
+   local _previousver=$(pacman -Q dotnet-source-built-artifacts | sed -r 's/.*([0-9]+\.[0-9]+)\.[0-9]+\.sdk([0-9]+)-.*/\1.\2/')
+ 
+@@ -61,12 +62,37 @@ prepare() {
+     ln -sf /usr/share/dotnet/source-built-artifacts/Private.SourceBuilt.Artifacts.*.tar.gz prereqs/packages/archive/
+   fi
+   ./prep-source-build.sh
++LOONG64_UPSTREAM_BOOTSTRAP
 +
-+  # Force to use local SDK (there is no official release for loong64)
-+  cp -a /usr/share/dotnet .dotnet # Don't use `ln -s` here since the .dotnet dir should be writable
-+  # Get installed SDK version and update global.json to match
-+  local _installed_sdk_ver=$(dotnet --list-sdks | head -n1 | awk '{print $1}')
-+  sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$_installed_sdk_ver\"/" global.json
-+  echo "Updated global.json to use SDK $_installed_sdk_ver"
++  # Match loongson/dotnet's linux-loongarch64 release config for runtime packs and native symbols
++  printf '<Project>\n  <Import Project="runtime.native.System.IO.Ports.props" />\n</Project>\n' \
++    > src/runtime/src/libraries/System.IO.Ports/pkg/runtime.linux-loongarch64.runtime.native.System.IO.Ports.proj
++  printf '<Project>\n  <Import Project="runtime.native.System.IO.Ports.props" />\n</Project>\n' \
++    > src/runtime/src/libraries/System.IO.Ports/pkg/runtime.linux-musl-loongarch64.runtime.native.System.IO.Ports.proj
++  sed -i '/<KeepNativeSymbols .*DotNetBuildSourceOnly/s/>true</>false</' src/runtime/Directory.Build.props
 +
++  # Bootstrap with the distribution's dotnet-sdk and source-built artifacts from makedepends.
++  cp -a /usr/share/dotnet .dotnet
++
++  local _psb_archive=(/usr/share/dotnet/source-built-artifacts/Private.SourceBuilt.Artifacts.*.tar.gz)
 +  mkdir -p prereqs/packages/archive/
-+  ln -s /usr/share/dotnet/source-built-artifacts/Private.SourceBuilt.Artifacts.*.tar.gz prereqs/packages/archive/
-+  echo "Artifacts linked"
-+  # Extract version from artifacts filename and update eng/Versions.props
-+  local _artifacts_ver=$(ls /usr/share/dotnet/source-built-artifacts/Private.SourceBuilt.Artifacts.*.tar.gz | head -n1 | sed 's/.*Private\.SourceBuilt\.Artifacts\.\(.*\)\.tar\.gz/\1/')
++  ln -sf "${_psb_archive[0]}" prereqs/packages/archive/
++  local _artifacts_ver=${_psb_archive[0]##*Private.SourceBuilt.Artifacts.}
++  _artifacts_ver=${_artifacts_ver%.tar.gz}
 +  sed -i "s/<PrivateSourceBuiltSdkVersion>[^<]*<\/PrivateSourceBuiltSdkVersion>/<PrivateSourceBuiltSdkVersion>$_artifacts_ver<\/PrivateSourceBuiltSdkVersion>/" eng/Versions.props
 +  sed -i "s/<PrivateSourceBuiltArtifactsVersion>[^<]*<\/PrivateSourceBuiltArtifactsVersion>/<PrivateSourceBuiltArtifactsVersion>$_artifacts_ver<\/PrivateSourceBuiltArtifactsVersion>/" eng/Versions.props
-+  echo "Updated eng/Versions.props to use artifacts version $_artifacts_ver"
++  echo "Using local SDK and artifacts version $_artifacts_ver"
 +
-+  # Use --no-sdk to skip downloading since we always use the local SDK
-+  ./prep-source-build.sh --no-sdk
++  # Skip SDK download and bootstrap package replacement; --with-sdk keeps global.json versions consistent
++  ./prep-source-build.sh --no-sdk --no-bootstrap --with-sdk "$srcdir/dotnet/.dotnet"
  }
  
  build() {
-@@ -70,13 +85,24 @@ build() {
+   cd dotnet
+ 
+   export COMPlus_LTTng=0
++  # Avoid intermittent ILCompiler GenericCycleDetection crashes on loong64
++  export IlcSingleThreaded=true
+   export VERBOSE=1
    export OPENSSL_ENABLE_SHA1_SIGNATURES=1
+ 
+@@ -74,13 +100,24 @@ build() {
+   export PKG_CONFIG_PATH="/usr/lib/openssl-3/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
  
    export PATH="/usr/lib/llvm20/bin:$PATH"
 +  # Use llvm20 toolchain consistently via CLR_CC/CLR_CXX (respected by dotnet's init-compiler.sh)
@@ -67,18 +75,18 @@ index 75fa765..16f7000 100644
    export EXTRA_CFLAGS="$CFLAGS"
    export EXTRA_CXXFLAGS="$CXXFLAGS"
    export EXTRA_LDFLAGS="$LDFLAGS"
-@@ -84,8 +110,8 @@ build() {
+@@ -88,8 +125,8 @@ build() {
    unset CXXFLAGS
    unset LDFLAGS
  
 -  # rtm branding strips out the "prerelease" tag from the version (see https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/build.sh#L18)
 -  ./build.sh --clean-while-building --online --source-build
 +  # Use correct RID for loong64 (linux-loongarch64 instead of arch-loongarch64)
-+  ./build.sh --clean-while-building --online --source-build --target-rid linux-loongarch64
++  ./build.sh --clean-while-building --online --source-build --target-rid linux-loongarch64 --with-sdk "$srcdir/dotnet/.dotnet"
  }
  
  package_dotnet-host() {
-@@ -98,8 +124,8 @@ package_dotnet-host() {
+@@ -102,8 +139,8 @@ package_dotnet-host() {
    optdepends=('bash-completion: Bash completion support')
  
    install -dm 755 "${pkgdir}"/usr/{bin,lib,share/{dotnet,licenses/dotnet-host}}
@@ -89,7 +97,7 @@ index 75fa765..16f7000 100644
    ln -s /usr/share/dotnet/dotnet "${pkgdir}"/usr/bin/dotnet
    ln -s /usr/share/dotnet/host/fxr/${pkgver%.sdk*}/libhostfxr.so "${pkgdir}"/usr/lib/libhostfxr.so
    install -Dm 644 dotnet/src/sdk/scripts/register-completions.bash "${pkgdir}"/usr/share/bash-completion/completions/dotnet
-@@ -127,7 +153,7 @@ package_dotnet-runtime() {
+@@ -131,7 +168,7 @@ package_dotnet-runtime() {
    conflicts=(dotnet-runtime-${pkgver%.*.sdk*})
  
    install -dm 755 "${pkgdir}"/usr/share/{dotnet,licenses}
@@ -98,7 +106,7 @@ index 75fa765..16f7000 100644
    ln -s dotnet-host "${pkgdir}"/usr/share/licenses/dotnet-runtime
  }
  
-@@ -141,7 +167,7 @@ package_aspnet-runtime() {
+@@ -145,7 +182,7 @@ package_aspnet-runtime() {
    conflicts=(aspnet-runtime-${pkgver%.*.sdk*})
  
    install -dm 755 "${pkgdir}"/usr/share/{dotnet,licenses}
@@ -107,7 +115,7 @@ index 75fa765..16f7000 100644
    ln -s dotnet-host "${pkgdir}"/usr/share/licenses/aspnet-runtime
  }
  
-@@ -162,7 +188,7 @@ package_dotnet-sdk() {
+@@ -166,7 +203,7 @@ package_dotnet-sdk() {
    conflicts=(dotnet-sdk-${pkgver%.*.sdk*})
  
    install -dm 755 "${pkgdir}"/usr/share/{dotnet,licenses}
@@ -116,7 +124,7 @@ index 75fa765..16f7000 100644
    install -dm 755 "${pkgdir}"/usr/share/dotnet/metadata/workloads/${pkgver%.*.sdk*}.${pkgver#*.sdk}
    touch "${pkgdir}"/usr/share/dotnet/metadata/workloads/${pkgver%.*.sdk*}.${pkgver#*.sdk}/userlocal
    ln -s dotnet-host "${pkgdir}"/usr/share/licenses/dotnet-sdk
-@@ -177,7 +203,7 @@ package_dotnet-targeting-pack() {
+@@ -181,7 +218,7 @@ package_dotnet-targeting-pack() {
    conflicts=(dotnet-targeting-pack-${pkgver%.*.sdk*})
  
    install -dm 755 "${pkgdir}"/usr/share/{dotnet,licenses}
@@ -125,7 +133,7 @@ index 75fa765..16f7000 100644
    ln -s dotnet-host "${pkgdir}"/usr/share/licenses/dotnet-targeting-pack
  }
  
-@@ -191,7 +217,7 @@ package_aspnet-targeting-pack() {
+@@ -195,7 +232,7 @@ package_aspnet-targeting-pack() {
    conflicts=(aspnet-targeting-pack-${pkgver%.*.sdk*})
  
    install -dm 755 "${pkgdir}"/usr/share/{dotnet,licenses}
@@ -134,7 +142,7 @@ index 75fa765..16f7000 100644
    ln -s dotnet-host "${pkgdir}"/usr/share/licenses/aspnet-targeting-pack
  }
  
-@@ -205,3 +231,13 @@ package_dotnet-source-built-artifacts() {
+@@ -209,3 +246,7 @@ package_dotnet-source-built-artifacts() {
  
    install -Dm 644 dotnet/artifacts/assets/Release/Private.SourceBuilt.Artifacts.*.tar.gz -t "${pkgdir}"/usr/share/dotnet/source-built-artifacts/
  }
@@ -142,9 +150,3 @@ index 75fa765..16f7000 100644
 +# aspnet-targeting-pack provides prune package data for the AspNetCore framework
 +# reference during the sdk build (otherwise NETSDK1226 in src/sdk)
 +makedepends+=('aspnet-targeting-pack')
-+source+=(
-+  0004-disable-nativeaot-for-components-loongarch64.patch
-+)
-+b2sums+=(
-+  '088f933d78c1b16923d485468fce3b86e8cc76788a6490c24efb48c75ee71da7fbadb22b971e7775d3c2a424f814c97e2e387ae72ce797c13b332f2fbbb289c4'
-+)
