@@ -1,6 +1,6 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -229,6 +229,11 @@ prepare() {
+@@ -224,6 +224,11 @@ prepare() {
  
    git -c protocol.file.allow=always submodule update --init --recursive
  
@@ -12,7 +12,7 @@
    # Fix cmake prefix path (FS#78665)
    patch -Np1 -i "${srcdir}"/fix_cmake_prefix_path.patch
  
-@@ -259,19 +264,25 @@ prepare() {
+@@ -254,19 +259,25 @@ prepare() {
    sed -i 's/find_package_and_print_version(hipfile REQUIRED)/find_package_and_print_version(hipfile)/' \
      cmake/public/LoadHIP.cmake
  
@@ -43,7 +43,7 @@
      sed -i '1s/^/#ifndef GLOG_USE_GLOG_EXPORT\n#define GLOG_USE_GLOG_EXPORT\n#endif\n\n/' ${_pkgname}-${_suffix}/c10/util/logging_is_google_glog.h
    done
  }
-@@ -285,7 +296,7 @@ _prepare() {
+@@ -280,7 +291,7 @@ _prepare() {
    # Check tools/setup_helpers/cmake.py, setup.py and CMakeLists.txt for a list of flags that can be set via env vars.
    export BUILD_TEST=OFF  # do not build tests
    export ATEN_NO_TEST=ON  # do not build ATen tests
@@ -52,7 +52,7 @@
    export BUILD_CUSTOM_PROTOBUF=OFF
    export USE_GFLAGS=ON
    export USE_GLOG=ON
-@@ -293,11 +304,12 @@ _prepare() {
+@@ -288,11 +299,12 @@ _prepare() {
    export USE_OBSERVERS=ON
    # export USE_SYSTEM_LIBS=ON  # experimental, not all libs present in repos
    # USE_SYSTEM_ONNX=ON does not work and onnx itself should be removed from pytorch: https://github.com/pytorch/pytorch/issues/166546#issuecomment-3463370459
@@ -67,7 +67,7 @@
    export USE_GOLD_LINKER=ON
    export NCCL_VERSION=$(pkg-config nccl --modversion)
    export NCCL_VER_CODE=$(sed -n 's/^#define NCCL_VERSION_CODE\s*\(.*\).*/\1/p' /usr/include/nccl.h)
-@@ -318,7 +330,7 @@ _prepare() {
+@@ -313,7 +325,7 @@ _prepare() {
    # https://github.com/pytorch/pytorch/blob/f9074c7332c3dfd43fe39e8733ec98f7f29b3e61/torch/utils/cpp_extension.py#L2417-L2420
    # (note that 8.8 is not supported)
    export TORCH_CUDA_ARCH_LIST="7.5 8.0 8.6 8.7 8.9 9.0 10.0 10.3 11.0 12.0 12.1"
@@ -75,8 +75,8 @@
 +COMMENT_SEPARATOR
    export ROCM_PATH=/opt/rocm
    export HIP_ROOT_DIR=/opt/rocm
-   # gfx950 lacks support for 128 bit atomics
-@@ -330,7 +342,8 @@ _prepare() {
+   # gfx950 lacks support for 128 bit atomics.
+@@ -324,7 +336,8 @@ _prepare() {
    export USE_FBGEMM_GENAI=OFF
  
    # Compile source code for supported GPU archs in parallel (but using too many jobs is not helpful)
@@ -86,7 +86,7 @@
    export HIPCC_LINK_FLAGS_APPEND="-parallel-jobs=4"
  
    export AOTRITON_INSTALLED_PREFIX=/usr
-@@ -346,25 +359,26 @@ _prepare() {
+@@ -340,25 +353,26 @@ _prepare() {
  
  build() {
    cd "${srcdir}/${_pkgname}"
@@ -117,7 +117,7 @@
    cd "${srcdir}/${_pkgname}-cuda"
    echo "Building with cuda and without non-x86-64 optimizations"
    _prepare
-@@ -385,47 +399,44 @@ build() {
+@@ -379,28 +393,26 @@ build() {
    export USE_XPU=0
    echo "add_definitions(-march=x86-64-v3)" >> cmake/MiscCheck.cmake
    python -m build --wheel --no-isolation
@@ -151,8 +151,10 @@
 -  echo "add_definitions(-march=x86-64)" >> cmake/MiscCheck.cmake
 +  export MAX_JOBS=$(nproc)
 +  echo "add_definitions(-march=loongarch64)" >> cmake/MiscCheck.cmake
-   # Conversion of CUDA to ROCm source files
-   python tools/amd_build/build_amd.py
+   # The HIP compiles need /opt/rocm/include ahead of /usr/include, otherwise
+   # <nccl.h>/<nccl_device.h> resolve to the CUDA-only headers of the nccl
+   # package instead of the host-compatible ones shipped by rccl.
+@@ -410,13 +422,14 @@ build() {
    python -m build --wheel --no-isolation
  
    cd "${srcdir}/${_pkgname}-opt-rocm"
@@ -166,7 +168,10 @@
 -  echo "add_definitions(-march=x86-64-v3)" >> cmake/MiscCheck.cmake
 +  export MAX_JOBS=$(nproc)
 +  echo "add_definitions(-march=la464)" >> cmake/MiscCheck.cmake
-   # Conversion of CUDA to ROCm source files
+   # The HIP compiles need /opt/rocm/include ahead of /usr/include, otherwise
+   # <nccl.h>/<nccl_device.h> resolve to the CUDA-only headers of the nccl
+   # package instead of the host-compatible ones shipped by rccl.
+@@ -425,9 +438,7 @@ build() {
    python tools/amd_build/build_amd.py
    python -m build --wheel --no-isolation
  
@@ -177,7 +182,7 @@
    # Strip the problematic format-security flag that breaks SYCL CMake scripts
    export CFLAGS="${CFLAGS/-Werror=format-security/}"
    export CXXFLAGS="${CXXFLAGS/-Werror=format-security/}"
-@@ -451,6 +462,7 @@ build() {
+@@ -455,6 +466,7 @@ build() {
    export USE_XPU=1
    echo "add_definitions(-march=x86-64-v3)" >> cmake/MiscCheck.cmake
    python -m build --wheel --no-isolation
@@ -185,7 +190,7 @@
  }
  
  _package() {
-@@ -487,7 +499,7 @@ package_python-pytorch() {
+@@ -492,7 +504,7 @@ package_python-pytorch() {
  }
  
  package_python-pytorch-opt() {
@@ -194,7 +199,7 @@
    conflicts=(python-pytorch)
    provides=(python-pytorch=${pkgver})
  
-@@ -517,7 +529,7 @@ package_python-pytorch-opt-cuda() {
+@@ -522,7 +534,7 @@ package_python-pytorch-opt-cuda() {
  
  package_python-pytorch-rocm() {
    pkgdesc+=" (with ROCm)"
@@ -203,16 +208,18 @@
    conflicts=(python-pytorch)
    provides=(python-pytorch=${pkgver})
  
-@@ -527,7 +539,7 @@ package_python-pytorch-rocm() {
+@@ -531,8 +543,8 @@ package_python-pytorch-rocm() {
+ }
  
  package_python-pytorch-opt-rocm() {
-   pkgdesc+=" (with ROCm and AVX2 CPU optimizations)"
+-  pkgdesc+=" (with ROCm and AVX2 CPU optimizations)"
 -  depends+=(amdsmi rocm-hip-sdk hipblaslt hipsparselt rocprofiler-sdk roctracer miopen-hip onednn python-triton python-aotriton)
++  pkgdesc+=" (with ROCm and LASX CPU optimizations)"
 +  depends+=(amdsmi rocm-hip-sdk hipblaslt hipsparselt rocprofiler-sdk roctracer miopen-hip onednn)
    conflicts=(python-pytorch)
    provides=(python-pytorch=${pkgver} python-pytorch-rocm=${pkgver})
  
-@@ -570,4 +582,32 @@ package_python-pytorch-opt-xpu() {
+@@ -575,4 +587,34 @@ package_python-pytorch-opt-xpu() {
    _package
  }
  
@@ -231,6 +238,8 @@
 +makedepends=(${makedepends[@]/python-triton})
 +makedepends=(${makedepends[@]/python-aotriton})
 +makedepends=(${makedepends[@]/rocshmem})
++makedepends=(${makedepends[@]/level-zero-headers})
++makedepends=(${makedepends[@]/level-zero-loader})
 +pkgname=(${pkgname[@]/"${pkgbase}-cuda"})
 +pkgname=(${pkgname[@]/"${pkgbase}-opt-cuda"})
 +pkgname=(${pkgname[@]/"${pkgbase}-xpu"})
