@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: loong64 <loong64@localhost>
+Date: Sat, 26 Dec 2026 10:00:00 +0800
+Subject: [PATCH] tests: Use PTHREAD_STACK_MIN for test thread stack size
+
+LoongArch Linux has PTHREAD_STACK_MIN = 128 KiB, so requesting a 64 KiB
+thread stack makes pthread_attr_setstacksize fail with EINVAL and the
+test-regress-deep-dirs test reports failure before running any checks.
+---
+ tests/test-regress-deep-dirs.c | 8 +++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/tests/test-regress-deep-dirs.c b/tests/test-regress-deep-dirs.c
+index 4cfbe83..0000000 100644
+--- a/tests/test-regress-deep-dirs.c
++++ b/tests/test-regress-deep-dirs.c
+@@ -243,8 +243,13 @@ main (void)
+ 	{
+ 		pthread_attr_t attr;
+ 		pthread_t thread;
++		size_t stack_size = STACK_SIZE;
++
++		/* PTHREAD_STACK_MIN is 128 KiB on LoongArch Linux.  */
++		if (stack_size < (size_t) PTHREAD_STACK_MIN)
++			stack_size = (size_t) PTHREAD_STACK_MIN;
+ 
+ 		if (pthread_attr_init (&attr) ||
+-		    pthread_attr_setstacksize (&attr, STACK_SIZE) ||
++		    pthread_attr_setstacksize (&attr, stack_size) ||
+ 		    pthread_create (&thread, &attr, run_tests, NULL) ||
+ 		    pthread_join (thread, NULL)) {
+-- 
+2.56.1
