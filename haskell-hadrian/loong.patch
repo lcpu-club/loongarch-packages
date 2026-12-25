@@ -4,8 +4,8 @@
  prepare() {
    cd ghc-$_ghcver
    # apply patch to enable ghci for riscv64
--  patch -p1 < "$srcdir"/ghc-enable-ghci-for-riscv64.patch
-+  #patch -p1 < "$srcdir"/ghc-enable-ghci-for-riscv64.patch
+-  patch -p1 < "$srcdir"/ghc-enable-ghci-for-riscv64.diff
++  # patch -p1 < "$srcdir"/ghc-enable-ghci-for-riscv64.diff
 +  # Always enable ghci like Debian
 +  patch -p1 < "$srcdir"/hadrian-enable-interpreter.patch
    # Allow GHC 9.6's bundled directory on Linux; the newer minimum fixes a Windows-only race.
