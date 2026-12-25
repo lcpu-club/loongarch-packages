@@ -1,0 +1,19 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index ccc050f..fb90092 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -42,3 +42,14 @@ package() {
+     "${srcdir}/openwiki-${pkgver}.tgz"
+   install -Dm 644 openwiki/LICENSE -t "${pkgdir}/usr/share/licenses/${pkgname}/"
+ }
++
++# loong64: @pnpm/exe has no linux-loong64 binary; keep using the system pnpm
++export PNPM_CONFIG_PM_ON_FAIL=ignore
++
++# loong64: system pnpm 12 uses --store-dir instead of --cache
++prepare() {
++  cd openwiki
++  pnpm ci \
++    --store-dir "${srcdir}/pnpm-store" \
++    --ignore-scripts
++}
