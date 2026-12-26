@@ -1,0 +1,19 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -41,12 +41,15 @@ prepare() {
+ 
+ build() {
+   cd $pkgname
++  # long double is IEEE binary128 here, but goffice's ryu shortest-digit
++  # conversion assumes the x87 80-bit extended format
+   ./configure \
+     --prefix=/usr \
+     --sysconfdir=/etc \
+     --localstatedir=/var \
+     --enable-introspection \
+-    --enable-gtk-doc
++    --enable-gtk-doc \
++    --without-long-double
+   sed -i -e 's/ -shared / -Wl,-O1,--as-needed\0/g' libtool
+   make
+ }
