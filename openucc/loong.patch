@@ -1,0 +1,36 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -43,13 +43,16 @@ prepare() {
+   cd $_name-$pkgver
+   # fix building with gcc 15 (yes ucx bundles its old version of gtest...)
+   sed -i '1i\#include <cstdint>' test/gtest/common/gtest-all.cc
++
++  patch -Np1 -i ../0001-add-loongarch64-support.patch
++  patch -Np1 -i ../0002-hip-use-native-host-target.patch
+ }
+ 
+ build() {
+   local configure_options=(
+     --prefix=/usr
+     --with-ucx=/usr
+-    --with-cuda=/opt/cuda
++#    --with-cuda=/opt/cuda
+     --with-rocm=/opt/rocm
+     --with-rocm-arch=all-arch-no-native
+     --enable-gtest
+@@ -85,3 +88,15 @@ package() {
+   # remove bundled gtest
+   rm "$pkgdir"/usr/bin/gtest
+ }
++
++makedepends=(${makedepends[@]/cuda})
++makedepends=(${makedepends[@]/nccl})
++
++source+=(
++  0001-add-loongarch64-support.patch
++  0002-hip-use-native-host-target.patch
++)
++b2sums+=(
++  'f193ee4dfe5a9a7add13fa016b622e665934092ab31a463eb14e6038dc3319d7513207f0298ceebc939bcd232aedef16a371f6a0631fa5f0e9d0131aac83a7b1'
++  '2086b9cb7487a119c751d2c2385450342fd1bfbeb9eb8cd077d6af49709887e790cc89821bfd85ed0d552a7160aeb706395e90d313666ae6faff5033ae4f23ee'
++)
