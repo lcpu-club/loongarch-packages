@@ -1,0 +1,56 @@
+--- a/deno_fs-0.78.0/Cargo.toml
++++ b/deno_fs-0.78.0/Cargo.toml
+@@ -63,7 +63,8 @@
+ sync_fs = []
+ 
+ [target."cfg(unix)".dependencies.nix]
+-version = "=0.26.2"
++version = "=0.27.1"
++features = ["fs", "user"]
+ 
+ [target."cfg(windows)".dependencies.junction]
+ version = "=0.2.0"
+--- a/deno_runtime-0.177.0/Cargo.toml
++++ b/deno_runtime-0.177.0/Cargo.toml
+@@ -311,7 +311,8 @@
+ only_snapshotted_js_sources = ["include_js_files_for_snapshotting"]
+ 
+ [target."cfg(unix)".dependencies.nix]
+-version = "=0.26.2"
++version = "=0.27.1"
++features = ["fs", "term", "signal", "user"]
+ 
+ [target."cfg(windows)".dependencies.ntapi]
+ version = "0.4.0"
+--- a/deno_runtime-0.177.0/ops/tty.rs
++++ b/deno_runtime-0.177.0/ops/tty.rs
+@@ -245,13 +245,14 @@
+     let previous_mode = tty_mode_store.get(rid);
+ 
+     let raw_fd = handle_or_fd;
++    let fd = unsafe { std::os::unix::io::BorrowedFd::borrow_raw(raw_fd) };
+ 
+     if is_raw {
+       let mut raw = match previous_mode {
+         Some(mode) => mode,
+         None => {
+           // Save original mode.
+-          let original_mode = termios::tcgetattr(raw_fd)?;
++          let original_mode = termios::tcgetattr(fd)?;
+           tty_mode_store.set(rid, original_mode.clone());
+           original_mode
+         }
+@@ -273,11 +274,11 @@
+       }
+       raw.control_chars[termios::SpecialCharacterIndices::VMIN as usize] = 1;
+       raw.control_chars[termios::SpecialCharacterIndices::VTIME as usize] = 0;
+-      termios::tcsetattr(raw_fd, termios::SetArg::TCSADRAIN, &raw)?;
++      termios::tcsetattr(fd, termios::SetArg::TCSADRAIN, &raw)?;
+     } else {
+       // Try restore saved mode.
+       if let Some(mode) = tty_mode_store.take(rid) {
+-        termios::tcsetattr(raw_fd, termios::SetArg::TCSADRAIN, &mode)?;
++        termios::tcsetattr(fd, termios::SetArg::TCSADRAIN, &mode)?;
+       }
+     }
+ 

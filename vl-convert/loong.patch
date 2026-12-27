@@ -1,0 +1,102 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -21,22 +21,68 @@ b2sums=('ed0d4f42e19f3b7a24d96e45e679ec9febdf8b324aaae9653ff0293a0d4341e967a2556
+ 
+ prepare() {
+   cd $pkgbase-$pkgver
++  # loong64: nix 0.26.2 does not support loongarch64 (the consts module in sys/ioctl/linux.rs
++  # is missing loongarch64, causing unresolved import self::consts). Bump nix dependency
++  # in deno_fs/deno_runtime to 0.27.1 which supports loongarch64.
++  patch -Np1 -i ../nix-bump.patch
++  # loong64: update the patched deno crates for nix 0.27.1 (features and
++  # termios API taking BorrowedFd)
++  patch -d "$srcdir" -Np1 -i "$srcdir/deno-nix027.patch"
++
+   cargo fetch --locked --target "$(rustc --print host-tuple)"
++
++  # loong64: patch the bundled V8 build config for loongarch64 clang and
++  # for libstdc++ 16 (no longer transitively includes <cstdint>)
++  local v8_src
++  v8_src=$(echo "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/v8-0.105.1)
++  if ! grep -q loongarch64 "$v8_src/build/config/clang/BUILD.gn"; then
++    patch -d "$v8_src" -Np1 -i "$srcdir/v8-loong64.patch"
++  fi
++
++  # loong64: the V8 build needs icudtl.dat for mksnapshot, but the v8 crate
++  # excludes it; reuse the ICU 73 data shipped with deno_core_icudata.
++  local icu_data
++  icu_data=$(echo "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/deno_core_icudata-*/src/icudtl.dat)
++  install -Dm644 "$icu_data" "$v8_src/third_party/icu/common/icudtl.dat"
++
++  # loong64: deno_node's process.arch() does not know the loongarch64 target
++  # triple and throws "unreachable" during node compat bootstrap
++  local deno_node_src
++  deno_node_src=$(echo "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/deno_node-0.105.0)
++  if ! grep -q 'build.arch == "loongarch64"' "$deno_node_src/polyfills/_process/process.ts"; then
++    patch -d "$deno_node_src" -Np1 -i "$srcdir/deno-node-loong64.patch"
++  fi
++}
++
++# loong64: there is no prebuilt librusty_v8 for loongarch64, so V8 has to be
++# built from source. Export the same environment in build() and check() so the
++# v8 build script is not re-run with different values in check().
++export_v8_env() {
++  export V8_FROM_SOURCE=1
++  export GN=/usr/bin/gn NINJA=/usr/bin/ninja
++  export CLANG_BASE_PATH=/usr
++  export GN_ARGS="clang_version=$(basename "$(clang -print-resource-dir)")"
+ }
+ 
+ build() {
+   # fix building with LTO
+   CFLAGS+=' -ffat-lto-objects'
+ 
++  export_v8_env
++
+   cd $pkgbase-$pkgver
+   cargo build --frozen --release --package vl-convert
+ 
+   # build Python bindings
+   cd $pkgbase-python
+-  maturin build --locked --release --target "$(rustc --print host-tuple)" --strip
++  # loong64: build for the host without --target so the V8 build from source in
++  # target/release is reused instead of built a second time for a target triple
++  maturin build --locked --release --strip
+ }
+ 
+ check() {
++  export_v8_env
++
+   cd $pkgbase-$pkgver
+   local cargo_test_options=(
+     # failures in tests/test_cli.rs
+@@ -89,3 +135,29 @@ package_python-vl-convert() {
+   python -m installer --destdir="$pkgdir" target/wheels/*.whl
+   install -vDm 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+ }
++
++# loong64: nix 0.26.2 fails to compile (unresolved import self::consts).
++# This patch bumps the nix dependency in deno_fs/deno_runtime to 0.27.1 (supports loongarch64)
++source+=(
++  "deno_fs-0.78.0.tar.gz::https://static.crates.io/crates/deno_fs/deno_fs-0.78.0.crate"
++  "deno_runtime-0.177.0.tar.gz::https://static.crates.io/crates/deno_runtime/deno_runtime-0.177.0.crate"
++  "nix-bump.patch"
++  "deno-nix027.patch"
++  "v8-loong64.patch"
++  "deno-node-loong64.patch"
++)
++b2sums+=(
++  'dd16b6fa9c39a7af759207231bb7a4ed96bdffc43c5817e6236e65289a9e1d7bedd055901d52e0c6cf84e4269cbe51a10e735e8a5a7af956f404a4e743469e6b'
++  '8099ac36ba687c7e7f1c9994d0ba17ea6219c10d2b0cab4bedc141fbff3baac42f16e4f5f713ef2f64617c293194af09911279f913ecd18f21e393a1412ae0a1'
++  '4b8b4c2ec522ba5029289be00412309a379fa72d1974043f7c88e9a855abc7a2b1c47a79a170c2bd103ac46fb4f89f6b6059b5a0facd4489018a3bd88635d3d3'
++  'b3bcba950407acef2dad0d09995cbc1ff871b28216fce138b7feff557bd7d9fec8ec56346e39573bc6aaa35b1d1cb14500606acfdf5dbdb0481f54dc20f0919f'
++  '5b2942ecd1f1fc5f953e9c25662370c918d7a49ff1fffc30ebf0d459aca97651a025dfc18f9fc2e2ff35b8ee9f07605ce33e2ca96e9fe05195854c7832d791aa'
++  'fa0ea5b531d527df069b9e261eef3ed1798537f5f4b374066fa5fc0b7ff719e1fd93b16f69481ee767b1e696f418a290d79e644f8dcca0dd63fd2259c1237c6a'
++)
++
++# loong64: V8 is built from source and needs the system gn, ninja and clang
++makedepends+=(
++  clang
++  gn
++  ninja
++)
