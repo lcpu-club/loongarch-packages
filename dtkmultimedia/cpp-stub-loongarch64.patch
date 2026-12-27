@@ -1,0 +1,29 @@
+--- a/tests/3rdparty/cpp-stub/stub.h
++++ b/tests/3rdparty/cpp-stub/stub.h
+@@ -52,6 +52,26 @@
+         ((uint32_t*)fn)[1] = (uint32_t)fn_stub;\
+         CACHEFLUSH((char *)fn, CODESIZE);
+     #define REPLACE_NEAR(t, fn, fn_stub) REPLACE_FAR(t, fn, fn_stub)
++#elif defined(__loongarch64) || defined(__loongarch__)
++    #define CODESIZE 20U
++    #define CODESIZE_MIN 20U
++    #define CODESIZE_MAX CODESIZE
++    // lu12i.w t8, addr[31:12]
++    // ori     t8, t8, addr[11:0]
++    // lu32i.d t8, addr[51:32]
++    // lu52i.d t8, t8, addr[63:52]
++    // jirl    zero, t8, 0
++    #define REPLACE_FAR(t, fn, fn_stub)\
++        do {\
++            uint64_t target = (uint64_t)(fn_stub);\
++            ((uint32_t *)fn)[0] = 0x14000000U | (uint32_t)((((target >> 12) & 0xfffffU) << 5)) | 20U;\
++            ((uint32_t *)fn)[1] = 0x03800000U | (uint32_t)((target & 0xfffU) << 10) | (20U << 5) | 20U;\
++            ((uint32_t *)fn)[2] = 0x16000000U | (uint32_t)((((target >> 32) & 0xfffffU) << 5)) | 20U;\
++            ((uint32_t *)fn)[3] = 0x03000000U | (uint32_t)((((target >> 52) & 0xfffU) << 10)) | (20U << 5) | 20U;\
++            ((uint32_t *)fn)[4] = 0x4c000280U;\
++            CACHEFLUSH((char *)fn, CODESIZE);\
++        } while (0)
++    #define REPLACE_NEAR(t, fn, fn_stub) REPLACE_FAR(t, fn, fn_stub)
+ #elif defined(__mips64)
+     #define CACHEFLUSH(addr, size) __builtin___clear_cache(addr, addr + size)
+     #define CODESIZE 80U

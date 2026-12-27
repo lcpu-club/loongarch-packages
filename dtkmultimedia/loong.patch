@@ -1,0 +1,22 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -49,6 +49,10 @@ prepare() {
+   patch -Np1 -i ../qt610-guiprivate.patch
+   # Qt 6 tests use missing build-tree fixtures and LTO-bypassed stubs; fix their expectations.
+   patch -Np1 -i ../qt6-tests.patch
++  # cpp-stub has no LoongArch64 support; add a far-jump sequence for test stubs.
++  patch -Np1 -i ../cpp-stub-loongarch64.patch
++  # LTO inlines devList() into dcamInit(); stub get_device_list() in the camera start test.
++  patch -Np1 -i ../camera-test-devlist.patch
+ }
+ 
+ build() {
+@@ -72,3 +76,8 @@ package_dtk6multimedia() {
+ 
+   DESTDIR="$pkgdir" ninja -C build install
+ }
++
++source+=('cpp-stub-loongarch64.patch')
++sha512sums+=('8ba3d98e885940864940f95a0b9096de72964f1e71a2f2e5d132b7fa4010511401baf4f748bbfc1c65a64a414de0a7ebc4f61a0032448d3b2349946a44fc81af')
++source+=('camera-test-devlist.patch')
++sha512sums+=('ab4aa6f437494a18bc186f3953ff0018162e33a35dc2194fa2098f320587495edf4d467ecb6f75c41e046bb2ad6972d8c608530d26aaa6e7adc3bba456efd55b')
