@@ -1,0 +1,29 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -63,6 +63,12 @@ prepare() {
+   cd numba
+   # Allow NumPy 2.6 in wheel metadata and the runtime compatibility check.
+   patch -Np1 -i "$srcdir/numpy-2.6-compat.patch"
++  # Disable LLVM jump tables on LoongArch to avoid JIT relocation crashes.
++  patch -Np1 -i "$srcdir/loongarch-no-jump-tables.patch"
++  # Adjust tests for NumPy 2.6 behavior changes.
++  patch -Np1 -i "$srcdir/numpy-2.6-tests-compat.patch"
++  # Relax kaiser window precision tolerance on LoongArch.
++  patch -Np1 -i "$srcdir/loongarch-test-windowing.patch"
+ }
+ 
+ build() {
+@@ -84,3 +90,13 @@ package() {
+   python -m installer --destdir="$pkgdir" dist/*.whl
+   install -Dm644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+ }
++
++source+=('loongarch-no-jump-tables.patch'
++         'numpy-2.6-tests-compat.patch'
++         'loongarch-test-windowing.patch')
++sha512sums+=('f91fa03f215167c2999c96160c0bdc35dd4cacc694dcfe609b77c59b43e0196ec74c1d6cd7b187ffba6e7f927bf59ca782115e662cd20785726fd1bae5298086'
++             '95d88677203487604407edc8e4e1b59b8b3ca3f41f9ec392fef4fffca7d93b085292f5008d0340b4450339dffa29dee97cb39e3286c8b285b36d156ac1dcc7db'
++             'b53b4276da0de1e52719883261a7ace832b058b11a31c63114b7a61c634eddf5e103b022583d7837035f3139b09c43ac5e3d9cb9a030715092af35fb75fc846c')
++b2sums+=('8f6e9e073860d1cdbd9211a14c2df74ec5b6cc0ec04dc212df80824fd05bf8a9576d23f09ca289706f3f49c53696958979f34771021d6d1433ec49b64a0493c8'
++         'ea8431d660f6f40a70d9b6d5a71028f1779173a3f9bdbcc56ed42c709d0673eb8b37528db2997c8cf1a06d1867250aa4cf822cc2b5fbc7a1863b3c11dbb7cff0'
++         '95556c66ce3ba0092ce8df66ecfba0657dde9f911368e88a48321cdf2ccd7441de8bd993211385fe9c57d695a07b2a0e33cf4ae4d6f362979a2f3064b56943f0')

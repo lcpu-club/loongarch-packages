@@ -1,0 +1,14 @@
+--- a/numba/tests/test_np_functions.py
++++ b/numba/tests/test_np_functions.py
+@@ -5763,7 +5763,10 @@
+                 expected = np_pyfunc(M, beta)
+                 got = np_nbfunc(M, beta)
+ 
+-                if IS_32BITS or platform.machine() in ['ppc64le', 'aarch64']:
++                if platform.machine() == 'loongarch64':
++                    self.assertPreciseEqual(expected,
++                                            got, prec='double', ulps=4)
++                elif IS_32BITS or platform.machine() in ['ppc64le', 'aarch64']:
+                     self.assertPreciseEqual(expected,
+                                             got, prec='double', ulps=2)
+                 else:

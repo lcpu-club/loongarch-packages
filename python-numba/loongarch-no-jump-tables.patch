@@ -1,0 +1,14 @@
+--- a/numba/__init__.py
++++ b/numba/__init__.py
+@@ -245,6 +245,11 @@
+ """
+ config.USING_SVML = _try_enable_svml()
+ 
++# Disable LLVM jump tables on LoongArch; the JIT does not resolve absolute
++# relocations in jump tables correctly, leading to crashes at runtime.
++if platform.machine().startswith("loongarch"):
++    llvmlite.binding.set_option("jump-table", "-max-jump-table-size=0")
++
+ 
+ # ---------------------- WARNING WARNING WARNING ----------------------------
+ # The following imports occur below here (SVML init) because somewhere in their
