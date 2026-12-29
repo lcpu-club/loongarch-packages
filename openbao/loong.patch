@@ -1,0 +1,30 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -52,7 +52,17 @@ prepare() {
+   sed -i 's|/etc/openbao/openbao.env|/etc/default/openbao|g' .release/linux/package/usr/lib/systemd/system/openbao.service
+ 
+   pushd ui
+-  pnpm install
++  # pnpm 11+ ignores pnpm.overrides in package.json; move them to pnpm-workspace.yaml.
++  node -e '
++    const fs = require("fs");
++    const pkg = require("./package.json");
++    const overrides = pkg.pnpm && pkg.pnpm.overrides;
++    if (overrides) {
++      const entries = Object.entries(overrides).map(([k, v]) => "  " + JSON.stringify(k) + ": " + JSON.stringify(String(v)));
++      fs.appendFileSync("pnpm-workspace.yaml", "\noverrides:\n" + entries.join("\n") + "\n");
++    }
++  '
++  pnpm install --pm-on-fail=ignore
+   popd
+ 
+   export GOPATH="${srcdir}"
+@@ -63,7 +73,7 @@ build() {
+   cd "${pkgname}"
+ 
+   pushd ui
+-  pnpm build
++  pnpm --pm-on-fail=ignore build
+   popd
+ 
+   export CGO_CPPFLAGS="${CPPFLAGS}"
