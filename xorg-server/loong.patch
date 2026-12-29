@@ -1,6 +1,15 @@
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -67,6 +67,7 @@ build() {
+@@ -50,6 +50,8 @@ prepare() {
+   cd ${pkgbase}
+   # Applying https://gitlab.freedesktop.org/xorg/xserver/-/merge_requests/2497 while upstream evaluates it
+   patch -p1 -i ../fix-setscreensize-double-translation-2497.patch
++  # fix modesetting driver for loongson and gsgpu
++  patch -Np1 -i ../0001-modesetting-match-against-Multimedia-Video-Controlle.patch
+ }
+ 
+ build() {
+@@ -76,6 +78,7 @@ build() {
      -D xephyr=true \
      -D glamor=true \
      -D udev=true \
@@ -8,15 +17,10 @@
      -D dtrace=false \
      -D systemd_logind=true \
      -D suid_wrapper=true \
-@@ -206,3 +207,11 @@ package_xorg-server-src() {
+@@ -226,3 +229,6 @@ package_xorg-server-src() {
    chown root:root --recursive ${pkgbase}
    install -m644 -Dt "${pkgdir}/usr/share/licenses/${pkgname}" "${pkgbase}"/COPYING
  }
 +
-+prepare() {
-+  cd $pkgbase
-+  # fix modesetting driver for loongson and gsgpu
-+  patch -Np1 -i ../0001-modesetting-match-against-Multimedia-Video-Controlle.patch
-+}
 +source+=('0001-modesetting-match-against-Multimedia-Video-Controlle.patch')
 +sha512sums+=('0e55cc994dd8f1309c6ea40cb1f5b2d763d850a466c9d30bd8619fd68ce369b19f098d28ab684db1bd2758a6402654cf93188651e863f0e1be4eed8cf9b40e14')
