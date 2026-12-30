@@ -1,8 +1,6 @@
-diff --git a/PKGBUILD b/PKGBUILD
-index cf0b454..5e99238 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -72,3 +72,17 @@ package() {
+@@ -72,3 +72,14 @@ package() {
    rm "$pkgdir/usr/share/sbcl-source/src/runtime/sbcl"
  
  }
@@ -10,13 +8,10 @@ index cf0b454..5e99238 100644
 +# loongarch64 fixes: a5 joins descriptor-regs (alloc-trampoline spill), dynbind must declare NL2 clobbered by alloc-tls-index, bignum-mult-and-add-4-arg must read y before writing hi
 +prepare() {
 +  cd "$srcdir/$pkgname-$pkgver"
-+  patch -Np1 -i "$srcdir/a5.patch"
 +  patch -Np1 -i "$srcdir/dynbind.patch"
 +  patch -Np1 -i "$srcdir/bignum-mult-4arg.patch"
 +}
-+source+=(a5.patch
-+         dynbind.patch
++source+=(dynbind.patch
 +         bignum-mult-4arg.patch)
-+sha256sums+=('3ef4a34c5562ba183437ac39d2bfca38aab7593123c03ed6902985f31624f9a8'
-+             'b86837a1d21d4b378a28bd09477b283b01bb5f5508d19bef228c3a38d29fdbcc'
++sha256sums+=('b86837a1d21d4b378a28bd09477b283b01bb5f5508d19bef228c3a38d29fdbcc'
 +             '46587eee0b83c967435613c41fea0bf85515cd2064ec5a1bc2dd2ecc010a88d2')
