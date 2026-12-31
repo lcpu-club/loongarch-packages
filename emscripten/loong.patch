@@ -1,0 +1,33 @@
+diff --git a/PKGBUILD b/PKGBUILD
+index 6568d6d..b8b16eb 100644
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -71,7 +71,28 @@ build() {
+   ninja -C build
+ 
+   cd "$srcdir"/emscripten
++  : <<COMMENT
+   python bootstrap.py < /dev/null  # Get rid of interactive prompt
++COMMENT
++  # No prebuilt rolldown native binding on loong64, use the WASI fallback
++  NAPI_RS_FORCE_WASI=true python - <<'EOF'
++import json
++import subprocess
++import sys
++import bootstrap
++
++def install_wasi_binding():
++  with open('node_modules/rolldown/package.json') as f:
++    version = json.load(f)['version']
++  subprocess.run([
++      'npm', 'install', '--no-save', '--ignore-scripts',
++      f'@rolldown/binding-wasm32-wasi@{version}',
++  ], check=True)
++
++idx = next(i for i, a in enumerate(bootstrap.actions) if a[0] == 'npm packages') + 1
++bootstrap.actions.insert(idx, ('rolldown wasi binding', ['package-lock.json'], install_wasi_binding))
++bootstrap.main(sys.argv[:1])
++EOF
+ }
+ 
+ package() {
