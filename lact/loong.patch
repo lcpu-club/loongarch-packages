@@ -1,0 +1,19 @@
+--- a/PKGBUILD
++++ b/PKGBUILD
+@@ -48,6 +48,8 @@ prepare() {
+   # See https://github.com/Smithay/libdisplay-info-rs/issues/19#issuecomment-7752252866
+   # and https://github.com/ilya-zlobintsev/LACT/pull/1280
+   patch -Np1 -i "${srcdir}/switch_to_libdisplay-info-rs_0.4.0_fork.patch"
++  # Add LoongArch64 detection to NVIDIA headers so NvP64 is a pointer
++  patch -Np1 -i "${srcdir}/fix-nvidia-headers-loongarch64.patch"
+ 
+   local _c
+   for _c in "${_backports[@]}"; do
+@@ -88,3 +90,7 @@ package_lact() {
+ 
+   install -Dvm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgbase/"
+ }
++
++source+=('fix-nvidia-headers-loongarch64.patch')
++sha256sums+=('6ad4dedd8b141c1b01ad5d511700cf3cb87b3458d4e4251c3b9c2989dcce0e36')
++b2sums+=('8573a6d0063ddd95f04005d0b6bc553cfad7f6e6cfa6b0a37dd5b3c289b797970710438236e456484f05e7a4b2ed3d46bcf5a72594a0cceb2a0669a48dd2f33a')
