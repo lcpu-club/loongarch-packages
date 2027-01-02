@@ -1,16 +1,8 @@
 diff --git a/PKGBUILD b/PKGBUILD
-index 57332ce..e5cd17e 100644
+index 7e184e0..bb609c9 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -85,6 +85,7 @@ optdepends=('pipewire: WebRTC desktop sharing under Wayland'
-             'org.freedesktop.secrets: password storage backend on GNOME, KDE and Xfce'
-             'upower: Battery Status API support')
- options=('!lto') # Chromium adds its own flags for ThinLTO
-+_manual_clone=0
- source=(https://commondatastorage.googleapis.com/chromium-browser-official/chromium-$pkgver-lite.tar.xz
-         "git+https://chromium.googlesource.com/external/github.com/google/crubit.git#commit=$_crubit_rev"
-         https://github.com/foutrelis/chromium-launcher/archive/v$_launcher_ver/chromium-launcher-$_launcher_ver.tar.gz
-@@ -130,6 +131,8 @@ if (( _manual_clone )); then
+@@ -158,6 +158,8 @@ if (( _manual_clone )); then
    source[0]=fetch-chromium-release
    sha256sums[0]='2e2f36e3cd1ebc4ad57fd310774a5e5e9db77883d5f9374fedeaabd3c103b819'
    makedepends+=('python-httplib2' 'python-pyparsing' 'npm' 'rsync')
@@ -19,27 +11,10 @@ index 57332ce..e5cd17e 100644
  fi
  
  # Possible replacements are listed in build/linux/unbundle/replace_gn_files.py
-@@ -207,7 +210,11 @@ prepare() {
-   patch -Np1 -i ../chromium-138-nodejs-version-check.patch
- 
-   # Allow libclang_rt.builtins from compiler-rt >= 16 to be used
-+  : <<COMMENT_SEPARATOR
-   patch -Np1 -i ../compiler-rt-adjust-paths.patch
-+COMMENT_SEPARATOR
-+  # loong64 compiler-rt uses the GNU triple directory without a suffix
-+  patch -Np1 -i ../compiler-rt-adjust-paths-loong64.patch
- 
-   # Increase _FORTIFY_SOURCE level to match Arch's default flags
-   patch -Np1 -i ../increase-fortify-level.patch
-@@ -325,6 +332,58 @@ prepare() {
+@@ -310,6 +312,53 @@ prepare() {
        --header gpu/webgpu/dawn_commit_hash.h
    fi
  
-+  # Patches for loong64
-+  patch -Np1 -i "${srcdir}/chromium-loong64-support.patch"
-+  patch -Np1 -i "${srcdir}/allow-sched_getaffinity-in-seccomp-for-loong64.patch"
-+  patch -Np1 -i "${srcdir}/dawn-add-loongarch64-support.patch"
-+
 +  # V8 metagen prefers the bundled x86_64 gn over PATH
 +  rm -f buildtools/linux64/gn
 +  ln -s /usr/bin/gn buildtools/linux64/gn
@@ -90,7 +65,7 @@ index 57332ce..e5cd17e 100644
    cd ../crubit
    cargo fetch --locked --target host-tuple
  }
-@@ -451,6 +510,13 @@ build() {
+@@ -436,6 +485,12 @@ build() {
      cargo build --frozen --release -p cc_bindings_from_rs --bin cc_bindings_from_rs
      install -Dm755 -t ../chromium-$pkgver/third_party/rust-toolchain/crubit/bin/ target/release/cc_bindings_from_rs
    )
@@ -100,14 +75,25 @@ index 57332ce..e5cd17e 100644
 +    build_litert_with_xnnpack=false
 +    build_tflite_with_xnnpack=false
 +  )
-+
    gn gen out/Release --args="${_flags[*]}"
    ninja -C out/Release chrome chrome_sandbox chromedriver.unstripped
  }
-@@ -537,4 +603,14 @@ package() {
+@@ -522,4 +577,26 @@ package() {
    install -Dvm644 LICENSE "$pkgdir/usr/share/licenses/chromium/LICENSE"
  }
  
++# loong64 uses a variant of compiler-rt-adjust-paths.patch; remove the upstream
++# entry from both arrays by index so sha256sums stays aligned, and let the
++# source=() patch loop apply the loong64 patches below.
++for _i in "${!source[@]}"; do
++  if [[ ${source[_i]} == compiler-rt-adjust-paths.patch ]]; then
++    source=("${source[@]:0:_i}" "${source[@]:_i+1}")
++    sha256sums=("${sha256sums[@]:0:_i}" "${sha256sums[@]:_i+1}")
++    break
++  fi
++done
++unset _i
++
 +source+=("chromium-loong64-support.patch"
 +         "allow-sched_getaffinity-in-seccomp-for-loong64.patch"
 +         "dawn-add-loongarch64-support.patch"
