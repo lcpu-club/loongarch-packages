@@ -1,8 +1,8 @@
 diff --git a/PKGBUILD b/PKGBUILD
-index 71a9b37..9e81342 100644
+index 29262e1..c3cb180 100644
 --- a/PKGBUILD
 +++ b/PKGBUILD
-@@ -140,8 +140,10 @@ sha512sums=('e113ddf9deb48ff1d53ddd7137677f6fd661b8315363fd55189a5b4fc44fe5a0f1c
+@@ -149,8 +149,10 @@ sha512sums=('81173a2fc2b887fee22c5a25774a9ceaeaeff39a0c25d2f78372589ac69d3df7f16
  prepare() {
    cd "$pkgname"
  
@@ -13,21 +13,23 @@ index 71a9b37..9e81342 100644
    git lfs fetch network-origin
    git lfs checkout
  
-@@ -174,8 +176,11 @@ build() {
-     -D CMAKE_BUILD_TYPE=Release
-     -D CMAKE_INSTALL_PREFIX=/usr
-     -D WITH_LINKER_MOLD=ON
--    -D CUDA_HOST_COMPILER="$NVCC_CCBIN"
--    -D CYCLES_CUDA_BINARIES_ARCH="$cuda_archs"
-+    -D WITH_CYCLES_EMBREE=OFF
+@@ -227,6 +229,15 @@ build() {
+     )
+   fi
+ 
++  cmake_options+=(
++    -D WITH_EMBREE=OFF
 +    -D WITH_CYCLES_DEVICE_CUDA=OFF
 +    -D WITH_CYCLES_DEVICE_OPTIX=OFF
 +    -D WITH_CYCLES_CUDA_BINARIES=OFF
 +    -D WITH_CUDA_DYNLOAD=OFF
-     -D HIP_ROOT_DIR=/opt/rocm
-     -D HIPRT_INCLUDE_DIR=/opt/rocm/include
-     -D HIPRT_COMPILER_PARALLEL_JOBS=8
-@@ -232,3 +237,7 @@ package() {
++    -D WITH_DLSS=OFF
++  )
++
+   cmake "${cmake_options[@]}"
+   cmake --build build
+ }
+@@ -248,3 +259,7 @@ package() {
  
    install -vDm 644 doc/license/{BSD-{2,3}-Clause,MIT,Zlib}-license.txt -t "$pkgdir/usr/share/licenses/$pkgname/"
  }
